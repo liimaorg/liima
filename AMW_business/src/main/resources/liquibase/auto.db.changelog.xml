@@ -131,5 +131,6 @@
     <!-- Enable only after permission duplicate cleanup and write-side conflict handling are deployed.
     <include file="changesets/model/newPermissions/unique_restrictions.xml" relativeToChangelogFile="true"/>
     -->
+    <include file="changesets/model/refactoring/add_resource_relation_unique_constraints.xml" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

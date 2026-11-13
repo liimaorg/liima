@@ -1,4 +1,5 @@
 # Unreleased
+* Add database constraints against duplicate resource relations.
 * Angular: keep deployment order stable when reapplying the latest deployment job filter.
 * Angular: fix resource properties and relations not being editable for roles with resource type or resource group restricted permissions.
 * Permissions:
