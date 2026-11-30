@@ -39,8 +39,8 @@
         <version.assertj-core>3.27.7</version.assertj-core>
         <version.swagger>2.2.56</version.swagger>
         <version.hamcrest>3.0</version.hamcrest>
-        <version.junit>5.14.4</version.junit>
-        <version.mockito>5.24.0</version.mockito>
+        <version.junit>5.14.5</version.junit>
+        <version.mockito>5.25.0</version.mockito>
         <version.byte-buddy>1.17.7</version.byte-buddy>
         <version.lombok>1.18.48</version.lombok>
     </properties>
@@ -358,7 +358,7 @@
             <dependency>
                 <groupId>com.google.re2j</groupId>
                 <artifactId>re2j</artifactId>
-                <version>1.8</version>
+                <version>1.9</version>
             </dependency>
             <!-- Test dependencies -->
             <!-- Mockito needs a newer Byte Buddy than the WildFly BOM supplies. -->
