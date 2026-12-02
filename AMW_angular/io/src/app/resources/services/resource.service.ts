@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, of, startWith, Subject } from 'rxjs';
+import { concat, Observable, of, startWith, Subject } from 'rxjs';
 import { catchError, finalize, map, shareReplay, switchMap } from 'rxjs/operators';
 import { Resource } from '../models/resource';
 import { Release } from '../models/release';
@@ -20,13 +20,30 @@ export class ResourceService extends BaseService {
   private http = inject(HttpClient);
   private loadingResource = signal(false);
   private resourceRequestId = 0;
+  private loadingResourceGroups = signal(false);
+  private groupListRequestId = 0;
+  private lastTypeId: number | null | undefined;
+  private lastResourceId: number | undefined;
+  private lastReleasesResourceId: number | undefined;
 
   private resourceType$: Subject<ResourceType> = new Subject<ResourceType>();
   private resourceId$: Subject<number> = new Subject<number>();
 
   private resourceGroupListForType$: Observable<Resource[]> = this.resourceType$.pipe(
     switchMap((resourceType: ResourceType) => {
-      return this.getGroupsForType(resourceType);
+      const requestId = ++this.groupListRequestId;
+      this.loadingResourceGroups.set(true);
+      const request$ = this.getGroupsForType(resourceType).pipe(
+        finalize(() => {
+          if (requestId === this.groupListRequestId) {
+            this.loadingResourceGroups.set(false);
+          }
+        }),
+      );
+      // Clear the previous type's list, but keep it when the same type is merely reloaded
+      const changed = this.lastTypeId !== resourceType.id;
+      this.lastTypeId = resourceType.id;
+      return changed ? concat(of([] as Resource[]), request$) : request$;
     }),
     startWith([] as Resource[]),
     shareReplay(1),
@@ -36,7 +53,7 @@ export class ResourceService extends BaseService {
     switchMap((id: number) => {
       const requestId = ++this.resourceRequestId;
       this.loadingResource.set(true);
-      return this.getResource(id).pipe(
+      const request$ = this.getResource(id).pipe(
         finalize(() => {
           if (requestId === this.resourceRequestId) {
             this.loadingResource.set(false);
@@ -44,13 +61,20 @@ export class ResourceService extends BaseService {
         }),
         catchError(() => of(null)),
       );
+      // Clear the previous resource, but keep it when the same resource is merely reloaded
+      const changed = this.lastResourceId !== id;
+      this.lastResourceId = id;
+      return changed ? concat(of(null), request$) : request$;
     }),
     shareReplay(1),
   );
 
   private releasesForResourceGroupByResourceId$: Observable<Release[]> = this.resourceId$.pipe(
     switchMap((resourceId: number) => {
-      return this.getReleasesForResource(resourceId);
+      const request$ = this.getReleasesForResource(resourceId);
+      const changed = this.lastReleasesResourceId !== resourceId;
+      this.lastReleasesResourceId = resourceId;
+      return changed ? concat(of([] as Release[]), request$) : request$;
     }),
     shareReplay(1),
   );
@@ -61,6 +85,7 @@ export class ResourceService extends BaseService {
   });
   resource = toSignal(this.resourceById$, { initialValue: null });
   isLoadingResource = this.loadingResource.asReadonly();
+  isLoadingResourceGroups = this.loadingResourceGroups.asReadonly();
 
   setTypeForResourceGroupList(resourcesType: ResourceType) {
     this.resourceType$.next(resourcesType);

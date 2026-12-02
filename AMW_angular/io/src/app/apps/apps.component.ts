@@ -23,6 +23,7 @@ import { ResourceTypesService } from '../resources/services/resource-types.servi
 import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
+  providers: [ResourceService],
   selector: 'app-apps',
   imports: [
     AppsFilterComponent,

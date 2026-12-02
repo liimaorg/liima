@@ -24,6 +24,7 @@ import { ResourceRelationsComponent } from './resource-relations/resource-relati
 import { ResourcePropertiesService } from '../services/resource-properties.service';
 
 @Component({
+  providers: [ResourceService],
   selector: 'app-resource-edit',
   standalone: true,
   imports: [

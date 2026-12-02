@@ -78,7 +78,7 @@ describe('TestGenerationComponent', () => {
         { provide: ReleasesService, useValue: { allReleases: releasesSignal } },
       ],
     });
-    TestBed.overrideComponent(TestGenerationComponent, { set: { template: '' } });
+    TestBed.overrideComponent(TestGenerationComponent, { set: { template: '', providers: [] } });
     await TestBed.compileComponents();
 
     fixture = TestBed.createComponent(TestGenerationComponent);

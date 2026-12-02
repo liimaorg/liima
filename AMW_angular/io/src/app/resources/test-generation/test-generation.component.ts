@@ -30,6 +30,7 @@ import { ContextsListComponent } from '../contexts-list/contexts-list.component'
 import { FormsModule } from '@angular/forms';
 
 @Component({
+  providers: [ResourceService],
   selector: 'app-test-generation',
   standalone: true,
   imports: [

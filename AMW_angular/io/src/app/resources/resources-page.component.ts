@@ -32,6 +32,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
+  providers: [ResourceService],
   selector: 'app-resources-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PageComponent, LoadingIndicatorComponent, ButtonComponent, IconComponent, ResourcesListComponent, NgClass],
@@ -144,10 +145,10 @@ export class ResourcesPageComponent implements OnDestroy {
       }
     });
 
-    // Hide loader once a user-initiated resource group list has emitted (even if empty)
+    // Hide loader once a user-initiated resource group list has finished loading (even if empty)
     effect(() => {
-      this.resourceGroupListForType();
-      if (this.pendingResourceListLoad) {
+      const loading = this.resourceService.isLoadingResourceGroups();
+      if (!loading && this.pendingResourceListLoad) {
         this.pendingResourceListLoad = false;
         this.isLoading.set(false);
       }
