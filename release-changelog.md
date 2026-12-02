@@ -1,13 +1,44 @@
 # Unreleased
-* Servers: open the AppServer editor with the row's node relation selected, using the existing server.
-* Make Angular the default resource and resource-type editor across Angular pages, remove rocket links and their feature permission, and add buttons to open the JSF editors as a fallback.
-* Angular: clear unresolved-relation selection when browser navigation selects a concrete relation, keeping the detail panel in sync with the URL.
-* Reject numeric-only names when creating or renaming resource relations; existing numeric names retain their legacy template identifiers and can be saved unchanged.
-* Validate relation-name uniqueness when adding or renaming consumed and provided relations, scoped to the master and concrete slave resource, including unnamed relations.
-* Keep the first resource relation unnamed by default and omit the relation-name field from Angular's Add Relation dialog; additional relations to the same resource group still receive distinct names.
-* Angular: select unresolved relations and resolve them with a filtered resource picker, preserving the relation name and type so resolved entries disappear. Non-default resources offer Add Relation only in the selected unresolved relation's detail panel and keep type-defined relation names read-only.
-* Preserve resource-group permissions when deleting a release; remove them only when deleting the last release and its group.
-* Add a REST-only duplicate-relation migration with automatic discovery, a full dry run and atomic application of all groups, including configured relations.
+
+# v1.18.14
+* Angular:
+  * Servers: open the AppServer editor with the row's node relation selected, using the existing server.
+  * Make Angular the default resource and resource-type editor across Angular pages, remove rocket links and their feature permission, and add buttons to open the JSF editors as a fallback.
+  * Angular: clear unresolved-relation selection when browser navigation selects a concrete relation, keeping the detail panel in sync with the URL.
+  * Resources: compare releases by installation date [#1042](https://github.com/liimaorg/liima/pull/1042)
+  * Fix selectedResourceTypeId URL parameter being ignored [#1033](https://github.com/liimaorg/liima/pull/1033)
+  * Resource relations:
+    * Reject numeric-only names when creating or renaming resource relations; existing numeric names retain their legacy template identifiers and can be saved unchanged.
+    * Validate relation-name uniqueness when adding or renaming consumed and provided relations, scoped to the master and concrete slave resource, including unnamed relations. [#1076](https://github.com/liimaorg/liima/pull/1076)
+    * Keep the first resource relation unnamed by default and omit the relation-name field from Angular's Add Relation dialog; additional relations to the same resource group still receive distinct names.
+    * Resolve selected type relations and validate names [#1076](https://github.com/liimaorg/liima/pull/1076)
+    * Restrict relation types for non-default resources [#1034](https://github.com/liimaorg/liima/pull/1034)
+  * Resource properties:
+    * Reset toggle and tooltip behavior improvements [#1038](https://github.com/liimaorg/liima/pull/1038)
+    * Property reload state and loading behavior fix [#1040](https://github.com/liimaorg/liima/pull/1040)
+    * Make property id unique and move property messages to toast [#1060](https://github.com/liimaorg/liima/pull/1060)
+  * Prevent null or empty role names [#1061](https://github.com/liimaorg/liima/pull/1061)
+  * Set resource name as browser title [#1062](https://github.com/liimaorg/liima/pull/1062)
+  * Fix flaky e2e tests [#1039](https://github.com/liimaorg/liima/pull/1039)
+  * Update JavaScript dependencies [#1058](https://github.com/liimaorg/liima/pull/1058), [#1065](https://github.com/liimaorg/liima/pull/1065), [#1066](https://github.com/liimaorg/liima/pull/1066), [#1078](https://github.com/liimaorg/liima/pull/1078)
+* Resources:
+  * Preserve resource-group permissions when deleting a release; remove them only when deleting the last release and its group. [#1072](https://github.com/liimaorg/liima/pull/1072)
+  * **REST-only duplicate-relation migration endpoint** [#1063](https://github.com/liimaorg/liima/pull/1063)
+    * Add automatic discovery, a full dry run and atomic application of all groups, including configured relations.
+    * **⚠️ CLEANUP JOB REQUIRED:** This endpoint must be called to migrate duplicate relations before upgrading to v1.18.15, where the database schema will be changed to enforce uniqueness.
+    * **⚠️ BREAKING CHANGE in v1.18.15:** The duplicate-relation migration endpoint will be removed, and the database will enforce unique resource relations. See migration details in [#1063](https://github.com/liimaorg/liima/pull/1063).
+* Deployment:
+  * Use predefined versions for multiversion batch deployments [#1070](https://github.com/liimaorg/liima/pull/1070)
+  * Allow selecting release in test generation [#1073](https://github.com/liimaorg/liima/pull/1073)
+* Property handling:
+  * Add REST endpoint for property value search [#1069](https://github.com/liimaorg/liima/pull/1069)
+  * Support wildcard in property value locator [#1075](https://github.com/liimaorg/liima/pull/1075)
+  * Improve log file path validation, use re2j to harden propType regex [#1071](https://github.com/liimaorg/liima/pull/1071)
+* Dependencies:
+  * Switch to wildfly-jakartaee8 bom for dependency management [#1067](https://github.com/liimaorg/liima/pull/1067)
+  * Update Java dependencies [#1068](https://github.com/liimaorg/liima/pull/1068), [#1074](https://github.com/liimaorg/liima/pull/1074), [#1077](https://github.com/liimaorg/liima/pull/1077)
+* Bug fixes:
+  * Angular resources: selectedResourceTypeId URL parameter ignored [#1025](https://github.com/liimaorg/liima/issues/1025)
 
 # v1.18.13
 * Angular:
