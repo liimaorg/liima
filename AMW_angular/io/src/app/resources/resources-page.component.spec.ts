@@ -42,10 +42,17 @@ describe('ResourcesPageComponent', () => {
         },
         {
           provide: ResourceService,
-          useValue: { resourceGroupListForType: signal([]), setTypeForResourceGroupList },
+          useValue: {
+            resourceGroupListForType: signal([]),
+            isLoadingResourceGroups: signal(false),
+
+            setTypeForResourceGroupList,
+          },
         },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(ResourcesPageComponent, { set: { providers: [] } })
+      .compileComponents();
 
     fixture = TestBed.createComponent(ResourcesPageComponent);
     component = fixture.componentInstance;

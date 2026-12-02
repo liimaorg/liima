@@ -34,6 +34,7 @@ describe('ResourceEditComponent', () => {
         },
       ],
     });
+    TestBed.overrideComponent(ResourceEditComponent, { set: { providers: [] } });
     await TestBed.compileComponents();
 
     fixture = TestBed.createComponent(ResourceEditComponent);

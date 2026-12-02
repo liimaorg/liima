@@ -1,4 +1,6 @@
 # Unreleased
+* Angular:
+  * Resources: no longer briefly show the apps from the apps page in the resource list while loading.
 
 # v1.18.14
 * Angular:
