@@ -19,6 +19,7 @@ describe(ServersListComponent.name, () => {
       environment: 'A',
       appServerId: 1,
       nodeId: 2,
+      nodeRelationId: 12,
       environmentId: 3,
       domain: 'domain 1',
       domainId: '1',
@@ -34,6 +35,7 @@ describe(ServersListComponent.name, () => {
       environment: 'B',
       appServerId: 2,
       nodeId: 3,
+      nodeRelationId: 23,
       environmentId: 4,
       domain: 'domain 2',
       domainId: '2',
@@ -64,5 +66,23 @@ describe(ServersListComponent.name, () => {
     expect(component.canReadResources()).toBe(false);
     expect(component.canReadAppServer()).toBe(true);
     expect(component.linkToHostUrl()).toEqual('/link/to/host');
+  });
+
+  it('should link to Angular editors in the server environment and retain permission checks', () => {
+    expect(component.serversTableData()[0].appServerLinkUrl).toBe('#/resource/edit?ctx=3&id=1&rel=12');
+    expect(component.serversTableData()[1].appServerLinkUrl).toBe('#/resource/edit?ctx=4&id=2&rel=23');
+    expect(component.serversTableData()[0].nodeLinkUrl).toBeNull();
+
+    componentRef.setInput('canReadResources', true);
+    componentRef.setInput('canReadAppServer', false);
+
+    expect(component.serversTableData()[0].nodeLinkUrl).toBe('#/resource/edit?ctx=3&id=2');
+    expect(component.serversTableData()[0].appServerLinkUrl).toBeNull();
+  });
+
+  it('should omit relation selection when no node relation is available', () => {
+    componentRef.setInput('servers', [{ ...servers[0], nodeRelationId: null }]);
+
+    expect(component.serversTableData()[0].appServerLinkUrl).toBe('#/resource/edit?ctx=3&id=1');
   });
 });

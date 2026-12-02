@@ -1,11 +1,36 @@
 # Unreleased
-* Angular: clear unresolved-relation selection when browser navigation selects a concrete relation, keeping the detail panel in sync with the URL.
-* Reject numeric-only names when creating or renaming resource relations; existing numeric names retain their legacy template identifiers and can be saved unchanged.
-* Validate relation-name uniqueness when adding or renaming consumed and provided relations, scoped to the master and concrete slave resource, including unnamed relations.
-* Keep the first resource relation unnamed by default and omit the relation-name field from Angular's Add Relation dialog; additional relations to the same resource group still receive distinct names.
-* Angular: select unresolved relations and resolve them with a filtered resource picker, preserving the relation name and type so resolved entries disappear. Non-default resources offer Add Relation only in the selected unresolved relation's detail panel and keep type-defined relation names read-only.
-* Preserve resource-group permissions when deleting a release; remove them only when deleting the last release and its group.
-* Add a REST-only duplicate-relation migration with automatic discovery, a full dry run and atomic application of all groups, including configured relations.
+
+# v1.18.14
+* Angular:
+  * Open the AppServer editor from the server row with its node relation selected, and make Angular the default resource and resource-type editor while retaining JSF fallback buttons [#1079](https://github.com/liimaorg/liima/pull/1079).
+  * Resources: compare releases by installation date [#1042](https://github.com/liimaorg/liima/pull/1042)
+  * Fix the ignored selectedResourceTypeId URL parameter [#1025](https://github.com/liimaorg/liima/issues/1025), [#1033](https://github.com/liimaorg/liima/pull/1033)
+  * Resource relations:
+    * Resolve type-defined relations without losing their identity, clear unresolved selection when navigation selects a concrete relation, restrict non-default resources to predefined relations, and validate names for the master and concrete slave. Enforce uniqueness, reject new numeric-only names while preserving legacy ones, and leave the first relation unnamed without a name field in the dialog while giving additional relations distinct names [#1034](https://github.com/liimaorg/liima/pull/1034), [#1076](https://github.com/liimaorg/liima/pull/1076).
+  * Resource properties:
+    * Reset toggle and tooltip behavior improvements [#1038](https://github.com/liimaorg/liima/pull/1038)
+    * Property reload state and loading behavior fix [#1040](https://github.com/liimaorg/liima/pull/1040)
+    * Make property id unique and move property messages to toast [#1060](https://github.com/liimaorg/liima/pull/1060)
+  * Prevent null or empty role names [#1061](https://github.com/liimaorg/liima/pull/1061)
+  * Set resource name as browser title [#1062](https://github.com/liimaorg/liima/pull/1062)
+  * Fix flaky e2e tests [#1039](https://github.com/liimaorg/liima/pull/1039)
+  * Update JavaScript dependencies [#1058](https://github.com/liimaorg/liima/pull/1058), [#1065](https://github.com/liimaorg/liima/pull/1065), [#1066](https://github.com/liimaorg/liima/pull/1066), [#1078](https://github.com/liimaorg/liima/pull/1078)
+* Resources:
+  * Preserve resource-group permissions when deleting a release; remove them only when deleting the last release and its group. [#1072](https://github.com/liimaorg/liima/pull/1072)
+  * **REST-only duplicate-relation migration endpoint** [#1063](https://github.com/liimaorg/liima/pull/1063)
+    * Automatically discover duplicates, provide a full dry run, and atomically apply changes across all groups, including configured relations.
+    * **⚠️ CLEANUP JOB REQUIRED:** Run this endpoint to migrate duplicate relations before upgrading to v1.18.15, when the database schema will enforce uniqueness.
+    * **⚠️ BREAKING CHANGE in v1.18.15:** The migration endpoint will be removed and the database will enforce unique resource relations.
+* Deployment:
+  * Use predefined versions for multiversion batch deployments [#1070](https://github.com/liimaorg/liima/pull/1070)
+  * Allow selecting release in test generation [#1073](https://github.com/liimaorg/liima/pull/1073)
+* Property handling:
+  * Add REST endpoint for property value search [#1069](https://github.com/liimaorg/liima/pull/1069)
+  * Support wildcard in property value locator [#1075](https://github.com/liimaorg/liima/pull/1075)
+  * Improve log file path validation, use re2j to harden propType regex [#1071](https://github.com/liimaorg/liima/pull/1071)
+* Dependencies:
+  * Switch to wildfly-jakartaee8 bom for dependency management [#1067](https://github.com/liimaorg/liima/pull/1067)
+  * Update Java dependencies [#1068](https://github.com/liimaorg/liima/pull/1068), [#1074](https://github.com/liimaorg/liima/pull/1074), [#1077](https://github.com/liimaorg/liima/pull/1077)
 
 # v1.18.13
 * Angular:

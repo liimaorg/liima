@@ -156,6 +156,7 @@ public class ServerView {
 				nodeDomain.get("id"),
 				nodeCtx.get("name"),
 				nodeCtx.get("id"),
+				nodeResRel.get("id"),
 				cb.literal(1)   // true
 				)
 			);
@@ -234,6 +235,7 @@ public class ServerView {
 				asDomain.get("id"),
 				asCtx.get("name"),
 				asCtx.get("id"),
+				nodeResRel.get("id"),
 				cb.literal(0)  //false
 				)
 			);

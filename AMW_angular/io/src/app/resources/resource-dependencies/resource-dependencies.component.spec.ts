@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ResourceDependenciesComponent } from './resource-dependencies.component';
 import { ResourceDependenciesService } from '../services/resource-dependencies.service';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -40,6 +40,14 @@ describe('ResourceDependenciesComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should open the Angular resource editor from the edit action', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    component.openEditResourcePage(42);
+
+    expect(navigate).toHaveBeenCalledWith(['/resource/edit'], { queryParams: { id: 42, ctx: 1 } });
   });
 
   it('should include the resource name in the page title', () => {
