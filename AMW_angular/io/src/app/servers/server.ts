@@ -6,6 +6,7 @@ export type Server = {
   runtime: string;
   node: string;
   nodeId: number;
+  nodeRelationId: number | null;
   nodeRelease: string;
   environment: string;
   environmentId: number;

@@ -2,6 +2,14 @@
 <app-page>
   <div class="page-title d-flex align-items-center gap-3">
     <div class="resource-name">Edit {{ this.resourceType()?.name }}</div>
+    @if (id()) {
+      <a
+        class="btn btn-secondary"
+        href="/AMW_web/pages/editResourceView.xhtml?ctx={{ contextId() }}&resTypId={{ id() }}"
+      >
+        Open JSF editor
+      </a>
+    }
     @if (showGoTo()) {
       <div ngbDropdown>
         <app-button [additionalClasses]="'dropdown-toggle'" [variant]="'secondary'" ngbDropdownToggle>

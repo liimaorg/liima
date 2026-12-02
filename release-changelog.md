@@ -1,4 +1,6 @@
 # Unreleased
+* Servers: open the AppServer editor with the row's node relation selected, using the existing server.
+* Make Angular the default resource and resource-type editor across Angular pages, remove rocket links and their feature permission, and add buttons to open the JSF editors as a fallback.
 * Angular: clear unresolved-relation selection when browser navigation selects a concrete relation, keeping the detail panel in sync with the URL.
 * Reject numeric-only names when creating or renaming resource relations; existing numeric names retain their legacy template identifiers and can be saved unchanged.
 * Validate relation-name uniqueness when adding or renaming consumed and provided relations, scoped to the master and concrete slave resource, including unnamed relations.

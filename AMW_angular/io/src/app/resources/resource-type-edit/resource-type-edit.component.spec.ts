@@ -29,7 +29,6 @@ describe('ResourceEditPageComponent', () => {
         },
       ],
     });
-    TestBed.overrideComponent(ResourceTypeEditComponent, { set: { template: '' } });
     await TestBed.compileComponents();
 
     fixture = TestBed.createComponent(ResourceTypeEditComponent);
@@ -39,6 +38,22 @@ describe('ResourceEditPageComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  afterEach(() => {
+    queryParamMap.next(convertToParamMap({ id: '42', ctx: '1' }));
+  });
+
+  it('should keep the JSF fallback linked to the selected resource type and context', () => {
+    const fallbackLink = () =>
+      fixture.nativeElement.querySelector('a[href*="editResourceView.xhtml"]') as HTMLAnchorElement;
+    expect(fallbackLink().getAttribute('href')).toBe('/AMW_web/pages/editResourceView.xhtml?ctx=1&resTypId=42');
+
+    queryParamMap.next(convertToParamMap({ id: '43', ctx: '2' }));
+    fixture.detectChanges();
+
+    expect(fallbackLink().textContent).toContain('Open JSF editor');
+    expect(fallbackLink().getAttribute('href')).toBe('/AMW_web/pages/editResourceView.xhtml?ctx=2&resTypId=43');
   });
 
   it('should include the resource type name in the page title', () => {

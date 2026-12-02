@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.6.xsd">
+
+    <changeSet id="remove-angular-edit-resource-permission" author="copilot">
+        <delete tableName="TAMW_RESTRICTION">
+            <where>PERMISSION_ID IN (SELECT ID FROM TAMW_PERMISSION WHERE VALUE = 'ANGULAR_EDIT_RESOURCE')</where>
+        </delete>
+        <delete tableName="TAMW_PERMISSION">
+            <where>VALUE = 'ANGULAR_EDIT_RESOURCE'</where>
+        </delete>
+    </changeSet>
+
+</databaseChangeLog>
