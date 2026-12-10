@@ -60,7 +60,7 @@ jobs:
       with:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
-        registry: docker.pkg.github.com
+        registry: ghcr.io
 
     - name: Push to Docker Hub
       run: |
@@ -69,8 +69,8 @@ jobs:
 
     - name: Push to GitHub Packages Docker Registry
       run: |
-        docker tag liimaorg/liima:snapshot docker.pkg.github.com/liimaorg/liima/liima:${{ steps.get_version.outputs.VERSION }}
-        docker push docker.pkg.github.com/liimaorg/liima/liima:${{ steps.get_version.outputs.VERSION }}
+        docker tag liimaorg/liima:snapshot ghcr.io/liimaorg/liima/liima:${{ steps.get_version.outputs.VERSION }}
+        docker push ghcr.io/liimaorg/liima/liima:${{ steps.get_version.outputs.VERSION }}
 
     - name: Create Release
       id: create_release
