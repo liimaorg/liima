@@ -1,6 +1,8 @@
 # Unreleased
 
-* Angular: fix resource navigation getting stuck after a failed test generation caused by a missing runtime.
+# v1.18.15
+* Angular: fix resource navigation getting stuck after a failed test generation caused by a missing runtime [#1084](https://github.com/liimaorg/liima/pull/1084)
+* Update Java and Java Script dependencies [#1082](https://github.com/liimaorg/liima/pull/1082), [#1083](https://github.com/liimaorg/liima/pull/1083) 
 
 # v1.18.14
 * Angular:
