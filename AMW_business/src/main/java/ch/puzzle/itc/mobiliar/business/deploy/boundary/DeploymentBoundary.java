@@ -243,7 +243,8 @@ public class DeploymentBoundary {
         if (!hasLastDeploymentForAsEnvFilterSet) {
             deployments.addAll(resultList);
         } else {
-            resultList = specialSort(latestPerContextAndGroup(resultList), colToSort, sortingDirection);
+            resultList = latestPerContextAndGroup(resultList);
+            sortLatestDeployments(resultList, colToSort, sortingDirection);
             if (to > 0) {
                 resultList = new ArrayList<>(resultList.subList(from, to < resultList.size() ? to : resultList.size()));
             }
@@ -366,65 +367,41 @@ public class DeploymentBoundary {
         return latestList;
     }
 
-    private List<DeploymentEntity> specialSort(List<DeploymentEntity> deploymentsList, String colToSort, Sort.SortingDirectionType sortingDirection) {
-        if (colToSort != null) {
-            switch (colToSort) {
-                case "d.trackingId":
-                    Collections.sort(deploymentsList, new Comparator<DeploymentEntity>() {
-                        @Override
-                        public int compare(DeploymentEntity o1, DeploymentEntity o2) {
-                            return o1.getTrackingId().compareTo(o2.getTrackingId());
-                        }
-                    });
-                    break;
-                case "d.deploymentState":
-                    Collections.sort(deploymentsList, new Comparator<DeploymentEntity>() {
-                        @Override
-                        public int compare(DeploymentEntity o1, DeploymentEntity o2) {
-                            return o1.getDeploymentState().getDisplayName().compareTo(o2.getDeploymentState().getDisplayName());
-                        }
-                    });
-                    break;
-                case "d.resourceGroup.name":
-                    Collections.sort(deploymentsList, new Comparator<DeploymentEntity>() {
-                        @Override
-                        public int compare(DeploymentEntity o1, DeploymentEntity o2) {
-                            return o1.getResourceGroup().getName().toLowerCase().compareTo(o2.getResourceGroup().getName().toLowerCase());
-                        }
-                    });
-                    break;
-                case "d.release.installationInProductionAt":
-                    Collections.sort(deploymentsList, new Comparator<DeploymentEntity>() {
-                        @Override
-                        public int compare(DeploymentEntity o1, DeploymentEntity o2) {
-                            return o1.getRelease().getInstallationInProductionAt().compareTo(o2.getRelease().getInstallationInProductionAt());
-                        }
-                    });
-                    break;
-                case "d.context.name":
-                    Collections.sort(deploymentsList, new Comparator<DeploymentEntity>() {
-                        @Override
-                        public int compare(DeploymentEntity o1, DeploymentEntity o2) {
-                            return o1.getContext().getName().compareTo(o2.getContext().getName());
-                        }
-                    });
-                    break;
-                case "d.deploymentDate":
-                    Collections.sort(deploymentsList, new Comparator<DeploymentEntity>() {
-                        @Override
-                        public int compare(DeploymentEntity o1, DeploymentEntity o2) {
-                            return o1.getDeploymentDate().compareTo(o2.getDeploymentDate());
-                        }
-                    });
-                    break;
-                default:
-            }
-
-            if (sortingDirection.equals(Sort.SortingDirectionType.DESC)) {
-                Collections.reverse(deploymentsList);
-            }
+    private void sortLatestDeployments(List<DeploymentEntity> deployments, String colToSort, Sort.SortingDirectionType sortingDirection) {
+        Comparator<DeploymentEntity> byId = Comparator.comparing(DeploymentEntity::getId);
+        if (colToSort == null) {
+            deployments.sort(byId.reversed());
+            return;
         }
-        return deploymentsList;
+
+        Comparator<DeploymentEntity> primaryOrder;
+        switch (colToSort) {
+            case "d.trackingId":
+                primaryOrder = Comparator.comparing(DeploymentEntity::getTrackingId);
+                break;
+            case "d.deploymentState":
+                primaryOrder = Comparator.comparing(d -> d.getDeploymentState().getDisplayName());
+                break;
+            case "d.resourceGroup.name":
+                primaryOrder = Comparator.comparing(d -> d.getResourceGroup().getName().toLowerCase());
+                break;
+            case "d.release.installationInProductionAt":
+                primaryOrder = Comparator.comparing(d -> d.getRelease().getInstallationInProductionAt());
+                break;
+            case "d.context.name":
+                primaryOrder = Comparator.comparing(d -> d.getContext().getName());
+                break;
+            case "d.deploymentDate":
+                primaryOrder = Comparator.comparing(DeploymentEntity::getDeploymentDate);
+                break;
+            default:
+                primaryOrder = byId;
+        }
+
+        if (sortingDirection == Sort.SortingDirectionType.DESC) {
+            primaryOrder = primaryOrder.reversed();
+        }
+        deployments.sort(primaryOrder.thenComparing(byId.reversed()));
     }
 
     private boolean isLastDeploymentForAsEnvFilterSet(List<CustomFilter> filter) {
