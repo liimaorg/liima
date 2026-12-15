@@ -1342,9 +1342,8 @@ public class DeploymentBoundaryPersistenceTest {
 		d1.setTrackingId(1);
 		persistDeploymentEntityForTest(d1);
 
-		cal.set(2014, Calendar.AUGUST, 11);
 		DeploymentEntity d2 = new DeploymentEntity();
-		d2.setDeploymentDate(cal.getTime());
+		d2.setDeploymentDate(augustFirst);
 		d2.setRelease(release);
 		d2.setDeploymentState(DeploymentState.success);
 		d2.setResourceGroup(group);
@@ -1407,6 +1406,12 @@ public class DeploymentBoundaryPersistenceTest {
 		assertThat(deployment1.getId(), is(d3.getId()));
 		assertThat(result2.getB(), is(2));
 
+		colToSort = DeploymentFilterTypes.DEPLOYMENT_DATE.getFilterTabColumnName();
+		for (Sort.SortingDirectionType direction : Sort.SortingDirectionType.values()) {
+			Tuple<Set<DeploymentEntity>, Integer> result = deploymentBoundary.getFilteredDeployments(0, 10, filters,
+					colToSort, direction);
+			assertEquals(List.of(d3, d2), List.copyOf(result.getA()), "Deployment date sort: " + direction);
+		}
 	}
 
 }
