@@ -102,12 +102,7 @@ export class TestGenerationComponent {
 
   compareReleaseName = computed(() => this.selectedCompareReleaseName() ?? '');
 
-  isLoading = computed(() => {
-    if (this.resourceId()) {
-      this.resourceService.setIdForResource(this.resourceId());
-    }
-    return this.generating();
-  });
+  isLoading = this.generating.asReadonly();
 
   resourceName = computed(() => this.resource()?.name ?? '');
 
@@ -127,6 +122,13 @@ export class TestGenerationComponent {
   }));
 
   constructor() {
+    effect(() => {
+      const resourceId = this.resourceId();
+      if (resourceId) {
+        this.resourceService.setIdForResource(resourceId);
+      }
+    });
+
     effect(() => {
       const resource = this.resource();
       this.title.setTitle(resource?.name ? `Test Generation for ${resource.name} - Liima` : 'Test Generation - Liima');
