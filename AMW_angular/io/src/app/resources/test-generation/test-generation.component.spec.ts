@@ -102,6 +102,36 @@ describe('TestGenerationComponent', () => {
     expect(TestBed.inject(Title).getTitle()).toBe('Test Generation for Invoices - Liima');
   });
 
+  it('loads the resource only when its route id changes, not when loading state is read', () => {
+    const component = fixture.componentInstance;
+    const setIdForResource = vi.mocked(TestBed.inject(ResourceService).setIdForResource);
+    expect(setIdForResource).toHaveBeenCalledExactlyOnceWith(42);
+
+    expect(component.isLoading()).toBe(false);
+    component.generating.set(true);
+    expect(component.isLoading()).toBe(true);
+    component.generating.set(false);
+    expect(component.isLoading()).toBe(false);
+    fixture.detectChanges();
+    expect(setIdForResource).toHaveBeenCalledTimes(1);
+
+    queryParamMap.next(convertToParamMap({ id: '43', ctx: '1' }));
+    fixture.detectChanges();
+    expect(setIdForResource).toHaveBeenCalledTimes(2);
+    expect(setIdForResource).toHaveBeenLastCalledWith(43);
+  });
+
+  it('stops loading after generation fails without reloading the resource', () => {
+    const component = fixture.componentInstance;
+    generateTest.mockReturnValue(throwError(() => 'No runtime found for the given applicationserver!'));
+    resourceSignal.set({ id: 42, name: 'testNoRuntime', release: 'RL-25.10' } as Resource);
+    fixture.detectChanges();
+
+    expect(component.isLoading()).toBe(false);
+    expect(component.errorMessage()).toBe('No runtime found for the given applicationserver!');
+    expect(TestBed.inject(ResourceService).setIdForResource).toHaveBeenCalledExactlyOnceWith(42);
+  });
+
   it('generates and compares using selected global releases', () => {
     const component = fixture.componentInstance;
     resourceSignal.set({ id: 42, name: 'Orders', release: 'RL-25.10' } as Resource);

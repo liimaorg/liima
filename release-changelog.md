@@ -1,5 +1,7 @@
 # Unreleased
 
+* Angular: fix resource navigation getting stuck after a failed test generation caused by a missing runtime.
+
 # v1.18.14
 * Angular:
   * Open the AppServer editor from the server row with its node relation selected, and make Angular the default resource and resource-type editor while retaining JSF fallback buttons [#1079](https://github.com/liimaorg/liima/pull/1079).
