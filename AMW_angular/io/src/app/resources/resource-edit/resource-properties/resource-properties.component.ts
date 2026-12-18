@@ -10,6 +10,7 @@ import { PropertiesListComponent } from '../../properties-list/properties-list.c
 import { PropertyDeleteModalService } from '../../services/property-delete-modal.service';
 import { PropertyDeleteModalComponent } from '../../property-delete-modal/property-delete-modal.component';
 import { BasePropertiesDirective } from '../../base-properties/base-properties.directive';
+import { getResourcePropertyPermissions } from '../resource-property-permissions';
 
 @Component({
   selector: 'app-resource-properties',
@@ -44,28 +45,7 @@ export class ResourcePropertiesComponent extends BasePropertiesDirective {
 
   isLoading = this.propertiesService.isLoadingResourceProperties;
 
-  permissions = computed(() => {
-    if (this.authService.restrictions().length > 0) {
-      return {
-        canUpdateProperty: this.authService.hasPermission(
-          'RESOURCE',
-          'UPDATE',
-          undefined,
-          this.resource()?.resourceTypeId,
-          this.context()?.name,
-        ),
-        canDecryptProperties: this.authService.hasPermission(
-          'RESOURCE_PROPERTY_DECRYPT',
-          'ALL',
-          undefined,
-          this.resource()?.id,
-          this.context()?.name,
-        ),
-      };
-    } else {
-      return { canUpdateProperty: false, canDecryptProperties: false };
-    }
-  });
+  permissions = computed(() => getResourcePropertyPermissions(this.authService, this.resource(), this.context()?.name));
 
   protected getEntityId(): number {
     const id = this.resource()?.id;

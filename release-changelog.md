@@ -1,5 +1,6 @@
 # Unreleased
 * Angular: keep deployment order stable when reapplying the latest deployment job filter.
+* Angular: fix resource properties and relations not being editable for roles with resource type or resource group restricted permissions.
 * Permissions:
   * Check new and updated grants against current database records instead of the authorization cache. Bulk creation reads existing grants once per role/user and also checks grants accepted earlier in the request.
   * Add `POST /permissions/restrictions/cleanup-duplicates?dryRun=true` (the default) to preview surplus exact duplicates. Requires `ASSIGN_REMOVE_PERMISSION` with `DELETE`; explicitly set `dryRun=false` to remove them, keeping the lowest ID per grant and preserving distinct users. Deletions are audited and the local permission cache is refreshed; other instances refresh through the existing scheduled audit-revision check. Back up the database and pause permission writers before applying cleanup.
