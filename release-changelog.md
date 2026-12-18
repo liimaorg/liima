@@ -1,5 +1,6 @@
 # Unreleased
 * Angular: keep deployment order stable when reapplying the latest deployment job filter.
+* Angular: fix resource properties and relations not being editable for roles with resource type or resource group restricted permissions.
 
 # v1.18.15
 * Angular: fix resource navigation getting stuck after a failed test generation caused by a missing runtime [#1084](https://github.com/liimaorg/liima/pull/1084)

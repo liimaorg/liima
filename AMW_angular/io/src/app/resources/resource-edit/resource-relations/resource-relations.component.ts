@@ -33,6 +33,7 @@ import { BaseRelationsDirective, NODE_FILTERED_PROPERTIES } from '../../base-rel
 import { RelationActiveApplicationsComponent } from './relation-active-applications/relation-active-applications.component';
 import { ResourceActivationService, ResourceActivation } from '../../services/resource-activation.service';
 import { ResourceRelationTemplatesListComponent } from './resource-relation-templates-list/resource-relation-templates-list.component';
+import { getResourcePropertyPermissions } from '../resource-property-permissions';
 
 @Component({
   selector: 'app-resource-relations',
@@ -148,28 +149,9 @@ export class ResourceRelationsComponent extends BaseRelationsDirective {
     });
   });
 
-  protected permissions = computed(() => {
-    if (this.authService.restrictions().length > 0) {
-      return {
-        canUpdateProperty: this.authService.hasPermission(
-          'RESOURCE',
-          'UPDATE',
-          undefined,
-          this.resource()?.resourceTypeId,
-          this.context()?.name,
-        ),
-        canDecryptProperties: this.authService.hasPermission(
-          'RESOURCE_PROPERTY_DECRYPT',
-          'ALL',
-          undefined,
-          this.resource()?.id,
-          this.context()?.name,
-        ),
-      };
-    } else {
-      return { canUpdateProperty: false, canDecryptProperties: false };
-    }
-  });
+  protected permissions = computed(() =>
+    getResourcePropertyPermissions(this.authService, this.resource(), this.context()?.name),
+  );
 
   // set by url, input, onItemSelected and onReleaseChange
   protected activeRelationId = linkedSignal<number | null>(() => {
