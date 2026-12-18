@@ -28,6 +28,9 @@ import ch.puzzle.itc.mobiliar.business.utils.BaseRepository;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import javax.ejb.Stateless;
 import javax.inject.Inject;
@@ -66,6 +69,17 @@ public class RestrictionRepository extends BaseRepository<RestrictionEntity> {
     public void deleteRestrictionById(Integer id){
         entityManager.createQuery("delete from RestrictionEntity r where r.id =:id").setParameter("id", id)
                 .executeUpdate();
+    }
+
+    public List<RestrictionEntity> findDuplicateRestrictions() {
+        String sameGrant = Arrays.stream(new String[] { "role", "user", "permission", "action", "context",
+                "resourceGroup", "resourceType", "resourceTypePermission" })
+                .map(field -> "(r." + field + " = original." + field + " or (r." + field
+                        + " is null and original." + field + " is null))")
+                .collect(Collectors.joining(" and "));
+        return entityManager.createQuery("select r from RestrictionEntity r where exists "
+                + "(select original.id from RestrictionEntity original where original.id < r.id and "
+                + sameGrant + ") order by r.id", RestrictionEntity.class).getResultList();
     }
 
     /**

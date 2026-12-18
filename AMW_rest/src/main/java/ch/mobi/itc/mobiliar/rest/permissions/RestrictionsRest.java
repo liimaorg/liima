@@ -159,6 +159,19 @@ public class RestrictionsRest {
         return restrictionsToResponse(permissionBoundary.findAllRestrictions());
     }
 
+    @POST
+    @Path("/cleanup-duplicates")
+    @Produces(APPLICATION_JSON)
+    @Operation(summary = "Preview or remove exact duplicate permissions",
+            description = "Requires ASSIGN_REMOVE_PERMISSION DELETE. Defaults to dryRun=true without writes. "
+                    + "Set dryRun=false to delete surplus records atomically, retaining the lowest ID per exact grant, "
+                    + "including role and user identity. Back up the database and pause permission writers before applying. "
+                    + "restrictionIds contains only surplus records, not the retained originals.")
+    public Response cleanupDuplicateRestrictions(@DefaultValue("true") @QueryParam("dryRun") boolean dryRun) {
+        List<Integer> ids = permissionBoundary.cleanupDuplicateRestrictions(dryRun);
+        return Response.ok(Map.of("dryRun", dryRun, "duplicateCount", ids.size(), "restrictionIds", ids)).build();
+    }
+
     /**
      * Update a Restriction
      * @param id

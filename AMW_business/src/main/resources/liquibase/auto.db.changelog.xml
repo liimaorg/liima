@@ -128,4 +128,8 @@
     <include file="changesets/model/refactoring/add_role_name_not_empty_constraint.xml" relativeToChangelogFile="true"/>
     <include file="changesets/model/refactoring/remove_angular_edit_resource_permission.xml" relativeToChangelogFile="true"/>
 
+    <!-- Enable only after permission duplicate cleanup and write-side conflict handling are deployed.
+    <include file="changesets/model/newPermissions/unique_restrictions.xml" relativeToChangelogFile="true"/>
+    -->
+
 </databaseChangeLog>

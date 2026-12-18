@@ -3,6 +3,7 @@ package ch.puzzle.itc.mobiliar.business.utils.database;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
@@ -26,6 +27,35 @@ public class LiquibaseChangeSetTest {
 
     private Database database;
     private java.sql.Connection conn = null;
+
+    @Test
+    public void shouldEnforceNullSafeGrantUniquenessWhenPreparedMigrationIsEnabled() throws Exception {
+        try (java.sql.Connection connection = DriverManager.getConnection("jdbc:h2:mem:uniqueRestrictions", "sa", "");
+                java.sql.Statement statement = connection.createStatement()) {
+            statement.execute("CREATE TABLE TAMW_RESTRICTION (ID INT PRIMARY KEY, ROLE_ID INT, USER_ID INT, "
+                    + "PERMISSION_ID INT, ACTION VARCHAR(255), CONTEXT_ID INT, RESOURCEGROUP_ID INT, "
+                    + "RESOURCETYPE_ID INT, RESOURCETYPEPERMISSION VARCHAR(255))");
+            statement.execute("INSERT INTO TAMW_RESTRICTION VALUES (1, 1, NULL, 1, 'ALL', NULL, NULL, NULL, 'ANY')");
+            Database testDatabase = DatabaseFactory.getInstance()
+                    .findCorrectDatabaseImplementation(new JdbcConnection(connection));
+            try (Liquibase liquibase = new Liquibase(
+                    "liquibase/changesets/model/newPermissions/unique_restrictions.xml",
+                    new ClassLoaderResourceAccessor(), testDatabase)) {
+                liquibase.update(new Contexts(), new LabelExpression());
+
+                java.sql.SQLException duplicate = assertThrows(java.sql.SQLException.class, () -> statement.execute(
+                        "INSERT INTO TAMW_RESTRICTION (ID, ROLE_ID, PERMISSION_ID, ACTION, RESOURCETYPEPERMISSION) "
+                                + "VALUES (2, 1, 1, 'ALL', 'ANY')"));
+                assertEquals("23505", duplicate.getSQLState());
+                statement.execute("INSERT INTO TAMW_RESTRICTION (ID, USER_ID, PERMISSION_ID, ACTION) VALUES (3, 1, 1, 'ALL')");
+                statement.execute("INSERT INTO TAMW_RESTRICTION (ID, USER_ID, PERMISSION_ID, ACTION) VALUES (4, 2, 1, 'ALL')");
+                statement.execute("INSERT INTO TAMW_RESTRICTION (ID, ROLE_ID, PERMISSION_ID, ACTION) VALUES (5, 1, 1, 'READ')");
+                statement.execute("INSERT INTO TAMW_RESTRICTION (ID, ROLE_ID, PERMISSION_ID) VALUES (6, 1, 1)");
+                assertEquals("23505", assertThrows(java.sql.SQLException.class, () -> statement.execute(
+                        "INSERT INTO TAMW_RESTRICTION (ID, ROLE_ID, PERMISSION_ID) VALUES (7, 1, 1)")).getSQLState());
+            }
+        }
+    }
 
     @Test
     public void shouldRemoveAngularEditResourcePermissionAndOnlyItsRestrictions() throws Exception {
