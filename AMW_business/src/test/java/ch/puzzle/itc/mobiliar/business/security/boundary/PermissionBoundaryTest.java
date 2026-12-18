@@ -953,6 +953,124 @@ public class PermissionBoundaryTest {
     }
 
     @Test
+    public void shouldSkipDuplicatesWithinBulkRequestAndReadExistingGrantsOnce() throws Exception {
+        RoleEntity role = new RoleEntity();
+        role.setName("team");
+        when(permissionRepository.getRoleByName("team")).thenReturn(role);
+        when(permissionRepository.getPermissionByName("RESOURCE")).thenReturn(resourcePermission);
+        Mockito.doCallRealMethod().when(permissionService)
+                .identicalOrMoreGeneralRestrictionExists(any(), Mockito.anyCollection());
+        when(restrictionRepository.create(any())).thenAnswer(invocation -> {
+            RestrictionEntity restriction = invocation.getArgument(0);
+            restriction.setId(42);
+            return 42;
+        });
+
+        int total = permissionBoundary.createMultipleRestrictions("team", null, List.of("RESOURCE", "RESOURCE"),
+                null, null, null, null, List.of(ALL), false, false);
+
+        assertThat(total, is(1));
+        verify(permissionRepository).getRoleWithRestrictions("team");
+        verify(restrictionRepository).create(any());
+        verify(permissionService, never()).reloadCache();
+    }
+
+    @Test
+    public void shouldSkipExistingBroaderGrantWithoutReloadingCache() throws Exception {
+        RoleEntity role = new RoleEntity();
+        role.setName("team");
+        RestrictionEntity existing = new RestrictionEntity();
+        existing.setRole(role);
+        existing.setPermission(resourcePermission);
+        existing.setAction(ALL);
+        when(permissionRepository.getRoleByName("team")).thenReturn(role);
+        when(permissionRepository.getPermissionByName("RESOURCE")).thenReturn(resourcePermission);
+        when(permissionRepository.getRoleWithRestrictions("team")).thenReturn(List.of(existing));
+        Mockito.doCallRealMethod().when(permissionService)
+                .identicalOrMoreGeneralRestrictionExists(any(), Mockito.anyCollection());
+
+        int total = permissionBoundary.createMultipleRestrictions("team", null, List.of("RESOURCE"),
+                null, null, null, null, List.of(UPDATE), false, false);
+
+        assertThat(total, is(0));
+        verify(permissionRepository).getRoleWithRestrictions("team");
+        verify(restrictionRepository, never()).create(any());
+    }
+
+    @Test
+    public void shouldReadFreshGrantsOnSubsequentRequestsWithoutCacheReload() throws Exception {
+        RoleEntity role = new RoleEntity();
+        role.setName("team");
+        RestrictionEntity existing = new RestrictionEntity();
+        existing.setRole(role);
+        existing.setPermission(resourcePermission);
+        existing.setAction(ALL);
+        when(permissionRepository.getRoleByName("team")).thenReturn(role);
+        when(permissionRepository.getPermissionByName("RESOURCE")).thenReturn(resourcePermission);
+        when(permissionRepository.getRoleWithRestrictions("team")).thenReturn(List.of(), List.of(existing));
+        Mockito.doCallRealMethod().when(permissionService)
+                .identicalOrMoreGeneralRestrictionExists(any(), Mockito.anyCollection());
+
+        assertThat(permissionBoundary.createMultipleRestrictions("team", null, List.of("RESOURCE"),
+                null, null, null, null, List.of(ALL), false, false), is(1));
+        assertThat(permissionBoundary.createMultipleRestrictions("team", null, List.of("RESOURCE"),
+                null, null, null, null, List.of(ALL), false, false), is(0));
+
+        verify(permissionRepository, times(2)).getRoleWithRestrictions("team");
+        verify(restrictionRepository).create(any());
+        verify(permissionService, never()).reloadCache();
+    }
+
+    @Test
+    public void shouldPreviewDuplicateCleanupWithoutWrites() {
+        RestrictionEntity duplicate = new RestrictionEntity();
+        duplicate.setId(8);
+        when(restrictionRepository.findDuplicateRestrictions()).thenReturn(List.of(duplicate));
+
+        assertThat(permissionBoundary.cleanupDuplicateRestrictions(true), is(List.of(8)));
+
+        verify(permissionService).checkPermissionAndFireException(Permission.ASSIGN_REMOVE_PERMISSION, Action.DELETE,
+                "clean up duplicate permissions");
+        verify(entityManager, never()).remove(any());
+        verify(entityManager, never()).flush();
+        verify(permissionService, never()).reloadCache();
+    }
+
+    @Test
+    public void shouldDeleteOnlySurplusRecordsAndRefreshCache() {
+        RestrictionEntity duplicate = new RestrictionEntity();
+        duplicate.setId(8);
+        RoleEntity role = new RoleEntity();
+        duplicate.setRole(role);
+        role.getRestrictions().add(duplicate);
+        RestrictionEntity original = new RestrictionEntity();
+        original.setId(7);
+        original.setRole(role);
+        role.getRestrictions().add(original);
+        when(restrictionRepository.findDuplicateRestrictions()).thenReturn(List.of(duplicate));
+
+        assertThat(permissionBoundary.cleanupDuplicateRestrictions(false), is(List.of(8)));
+
+        verify(entityManager).remove(duplicate);
+        verify(entityManager).flush();
+        verify(permissionService).reloadCache();
+        assertThat(role.getRestrictions(), is(java.util.Set.of(original)));
+    }
+
+    @Test
+    public void shouldRejectUnauthorizedCleanupBeforeReadingOrDeleting() {
+        Mockito.doThrow(new ch.puzzle.itc.mobiliar.common.exception.NotAuthorizedException())
+                .when(permissionService).checkPermissionAndFireException(Permission.ASSIGN_REMOVE_PERMISSION,
+                        Action.DELETE, "clean up duplicate permissions");
+
+        assertThrows(ch.puzzle.itc.mobiliar.common.exception.NotAuthorizedException.class,
+                () -> permissionBoundary.cleanupDuplicateRestrictions(false));
+
+        verify(restrictionRepository, never()).findDuplicateRestrictions();
+        verify(entityManager, never()).remove(any());
+    }
+
+    @Test
     public void shouldCreateTheRightAmountOfRestrictionsIfUsersAreGiven() throws Exception {
         // given
         String userName1 = "User1";

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.6.xsd">
+
+    <!-- Deliberately excluded from auto.db.changelog.xml until duplicate cleanup is complete.
+         Numeric IDs are converted to strings so '#' represents NULL without colliding with an ID.
+         Enum values are prefixed to distinguish NULL from every non-NULL value. -->
+    <changeSet id="unique-restrictions-oracle" author="liima" dbms="oracle">
+        <sql>
+            CREATE UNIQUE INDEX UQ_RESTRICTION_GRANT ON TAMW_restriction (
+                COALESCE(TO_CHAR(role_id), '#'),
+                COALESCE(TO_CHAR(user_id), '#'),
+                COALESCE(TO_CHAR(permission_id), '#'),
+                CASE WHEN action IS NULL THEN 'N' ELSE 'V' || action END,
+                COALESCE(TO_CHAR(context_id), '#'),
+                COALESCE(TO_CHAR(resourcegroup_id), '#'),
+                COALESCE(TO_CHAR(resourcetype_id), '#'),
+                CASE WHEN resourcetypepermission IS NULL THEN 'N' ELSE 'V' || resourcetypepermission END
+            )
+        </sql>
+        <rollback>
+            <dropIndex tableName="TAMW_restriction" indexName="UQ_RESTRICTION_GRANT"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="unique-restrictions-postgresql" author="liima" dbms="postgresql">
+        <sql>
+            CREATE UNIQUE INDEX UQ_RESTRICTION_GRANT ON TAMW_restriction (
+                (COALESCE(CAST(role_id AS VARCHAR(20)), '#')),
+                (COALESCE(CAST(user_id AS VARCHAR(20)), '#')),
+                (COALESCE(CAST(permission_id AS VARCHAR(20)), '#')),
+                (CASE WHEN action IS NULL THEN 'N' ELSE 'V' || action END),
+                (COALESCE(CAST(context_id AS VARCHAR(20)), '#')),
+                (COALESCE(CAST(resourcegroup_id AS VARCHAR(20)), '#')),
+                (COALESCE(CAST(resourcetype_id AS VARCHAR(20)), '#')),
+                (CASE WHEN resourcetypepermission IS NULL THEN 'N' ELSE 'V' || resourcetypepermission END)
+            )
+        </sql>
+        <rollback>
+            <dropIndex tableName="TAMW_restriction" indexName="UQ_RESTRICTION_GRANT"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="unique-restrictions-h2" author="liima" dbms="h2">
+        <sql>
+            ALTER TABLE TAMW_restriction ADD uq_role VARCHAR(20) AS (COALESCE(CAST(role_id AS VARCHAR(20)), '#'));
+            ALTER TABLE TAMW_restriction ADD uq_user VARCHAR(20) AS (COALESCE(CAST(user_id AS VARCHAR(20)), '#'));
+            ALTER TABLE TAMW_restriction ADD uq_permission VARCHAR(20) AS (COALESCE(CAST(permission_id AS VARCHAR(20)), '#'));
+            ALTER TABLE TAMW_restriction ADD uq_action VARCHAR(256) AS (CASE WHEN action IS NULL THEN 'N' ELSE 'V' || action END);
+            ALTER TABLE TAMW_restriction ADD uq_context VARCHAR(20) AS (COALESCE(CAST(context_id AS VARCHAR(20)), '#'));
+            ALTER TABLE TAMW_restriction ADD uq_resourcegroup VARCHAR(20) AS (COALESCE(CAST(resourcegroup_id AS VARCHAR(20)), '#'));
+            ALTER TABLE TAMW_restriction ADD uq_resourcetype VARCHAR(20) AS (COALESCE(CAST(resourcetype_id AS VARCHAR(20)), '#'));
+            ALTER TABLE TAMW_restriction ADD uq_typepermission VARCHAR(256) AS
+                (CASE WHEN resourcetypepermission IS NULL THEN 'N' ELSE 'V' || resourcetypepermission END);
+            CREATE UNIQUE INDEX UQ_RESTRICTION_GRANT ON TAMW_restriction
+                (uq_role, uq_user, uq_permission, uq_action, uq_context, uq_resourcegroup, uq_resourcetype, uq_typepermission);
+        </sql>
+        <rollback>
+            <dropIndex tableName="TAMW_restriction" indexName="UQ_RESTRICTION_GRANT"/>
+            <dropColumn tableName="TAMW_restriction" columnName="uq_role"/>
+            <dropColumn tableName="TAMW_restriction" columnName="uq_user"/>
+            <dropColumn tableName="TAMW_restriction" columnName="uq_permission"/>
+            <dropColumn tableName="TAMW_restriction" columnName="uq_action"/>
+            <dropColumn tableName="TAMW_restriction" columnName="uq_context"/>
+            <dropColumn tableName="TAMW_restriction" columnName="uq_resourcegroup"/>
+            <dropColumn tableName="TAMW_restriction" columnName="uq_resourcetype"/>
+            <dropColumn tableName="TAMW_restriction" columnName="uq_typepermission"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

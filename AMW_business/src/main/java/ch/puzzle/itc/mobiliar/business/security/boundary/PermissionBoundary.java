@@ -44,7 +44,9 @@ import javax.inject.Inject;
 import javax.persistence.EntityManager;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
@@ -464,6 +466,7 @@ public class PermissionBoundary implements Serializable {
     public int createMultipleRestrictions(String roleName, List<String> userNames, List<String> permissionNames, List<Integer> resourceGroupIds, List<String> resourceTypeNames,
                                               ResourceTypePermission resourceTypePermission, List<String> contextNames, List<Action> actions, boolean delegated, boolean reload) throws AMWException {
         int count = 0;
+        Map<String, List<RestrictionEntity>> existingRestrictions = new HashMap<>();
         if (resourceGroupIds != null && !resourceGroupIds.isEmpty() && resourceTypeNames != null && !resourceTypeNames.isEmpty()) {
             throw new AMWException("Only ResourceGroupId(s) OR ResourceTypeName(s) must be set");
         }
@@ -488,25 +491,25 @@ public class PermissionBoundary implements Serializable {
             for (Action action : actions) {
                 if (roleName != null) {
                     if (resourceGroupIds.isEmpty() && resourceTypeNames.isEmpty()) {
-                        count += createRestrictionPerContext(roleName, null, permissionName, null, null, resourceTypePermission, contextNames, action, delegated);
+                        count += createRestrictionPerContext(roleName, null, permissionName, null, null, resourceTypePermission, contextNames, action, delegated, existingRestrictions);
                     } else {
                         for (Integer resourceGroupId : resourceGroupIds) {
-                            count += createRestrictionPerContext(roleName, null, permissionName, resourceGroupId, null, resourceTypePermission, contextNames, action, delegated);
+                            count += createRestrictionPerContext(roleName, null, permissionName, resourceGroupId, null, resourceTypePermission, contextNames, action, delegated, existingRestrictions);
                         }
                         for (String resourceTypeName : resourceTypeNames) {
-                            count += createRestrictionPerContext(roleName, null, permissionName, null, resourceTypeName, resourceTypePermission, contextNames, action, delegated);
+                            count += createRestrictionPerContext(roleName, null, permissionName, null, resourceTypeName, resourceTypePermission, contextNames, action, delegated, existingRestrictions);
                         }
                     }
                 }
                 for (String userName : userNames) {
                     if (resourceGroupIds.isEmpty() && resourceTypeNames.isEmpty()) {
-                        count += createRestrictionPerContext(null, userName, permissionName, null, null, resourceTypePermission, contextNames, action, delegated);
+                        count += createRestrictionPerContext(null, userName, permissionName, null, null, resourceTypePermission, contextNames, action, delegated, existingRestrictions);
                     } else {
                         for (Integer resourceGroupId : resourceGroupIds) {
-                            count += createRestrictionPerContext(null, userName, permissionName, resourceGroupId, null, resourceTypePermission, contextNames, action, delegated);
+                            count += createRestrictionPerContext(null, userName, permissionName, resourceGroupId, null, resourceTypePermission, contextNames, action, delegated, existingRestrictions);
                         }
                         for (String resourceTypeName : resourceTypeNames) {
-                            count += createRestrictionPerContext(null, userName, permissionName, null, resourceTypeName, resourceTypePermission, contextNames, action, delegated);
+                            count += createRestrictionPerContext(null, userName, permissionName, null, resourceTypeName, resourceTypePermission, contextNames, action, delegated, existingRestrictions);
                         }
                     }
                 }
@@ -518,13 +521,14 @@ public class PermissionBoundary implements Serializable {
         return count;
     }
 
-    private int createRestrictionPerContext(String roleName, String userName, String permissionName, Integer resourceGroupId, String resourceTypeName, ResourceTypePermission resourceTypePermission, List<String> contextNames, Action action, boolean delegated) throws AMWException {
+    private int createRestrictionPerContext(String roleName, String userName, String permissionName, Integer resourceGroupId, String resourceTypeName, ResourceTypePermission resourceTypePermission, List<String> contextNames, Action action, boolean delegated,
+                                            Map<String, List<RestrictionEntity>> existingRestrictions) throws AMWException {
         int count = 0;
         for (String contextName : contextNames) {
             if (!delegated || canDelegateThisPermission(permissionName, resourceGroupId, resourceTypeName, contextName, action)) {
                 RestrictionEntity restriction = new RestrictionEntity();
                 if (createRestriction(roleName, userName, permissionName, resourceGroupId, resourceTypeName,
-                        resourceTypePermission, contextName, action, restriction) != null) {
+                        resourceTypePermission, contextName, action, restriction, existingRestrictions) != null) {
                     count++;
                 }
             }
@@ -550,12 +554,27 @@ public class PermissionBoundary implements Serializable {
     private Integer createRestriction(String roleName, String userName, String permissionName, Integer resourceGroupId, String resourceTypeName,
                                      ResourceTypePermission resourceTypePermission, String contextName, Action action, RestrictionEntity restriction)
             throws AMWException {
+        return createRestriction(roleName, userName, permissionName, resourceGroupId, resourceTypeName,
+                resourceTypePermission, contextName, action, restriction, new HashMap<>());
+    }
+
+    private Integer createRestriction(String roleName, String userName, String permissionName, Integer resourceGroupId, String resourceTypeName,
+                                     ResourceTypePermission resourceTypePermission, String contextName, Action action, RestrictionEntity restriction,
+                                     Map<String, List<RestrictionEntity>> existingRestrictions) throws AMWException {
         validateRestriction(roleName, userName, permissionName, resourceGroupId, resourceTypeName, resourceTypePermission,
                 contextName, action, restriction);
-        if (permissionService.identicalOrMoreGeneralRestrictionExists(restriction)) {
+        boolean roleRestriction = emptyToNull(roleName) != null;
+        String ownerName = roleRestriction ? roleName : userName;
+        String key = (roleRestriction ? "role:" : "user:") + ownerName.toLowerCase(Locale.ROOT);
+        List<RestrictionEntity> restrictions = existingRestrictions.computeIfAbsent(key, ignored -> new ArrayList<>(
+                roleRestriction ? permissionRepository.getRoleWithRestrictions(ownerName)
+                        : permissionRepository.getUserWithRestrictions(ownerName)));
+        if (permissionService.identicalOrMoreGeneralRestrictionExists(restriction, restrictions)) {
             return null;
         }
-        return restrictionRepository.create(restriction);
+        Integer id = restrictionRepository.create(restriction);
+        restrictions.add(restriction);
+        return id;
     }
 
     private Integer createAutoAssignedRestriction(String userName, String permissionName, Integer resourceGroupId, Action action, RestrictionEntity restriction)
@@ -611,6 +630,24 @@ public class PermissionBoundary implements Serializable {
         if (reload) {
             reloadCache();
         }
+    }
+
+    public List<Integer> cleanupDuplicateRestrictions(boolean dryRun) {
+        permissionService.checkPermissionAndFireException(Permission.ASSIGN_REMOVE_PERMISSION, Action.DELETE,
+                "clean up duplicate permissions");
+        List<RestrictionEntity> duplicates = restrictionRepository.findDuplicateRestrictions();
+        List<Integer> ids = duplicates.stream().map(RestrictionEntity::getId).collect(Collectors.toList());
+        if (!dryRun && !duplicates.isEmpty()) {
+            for (RestrictionEntity duplicate : duplicates) {
+                if (duplicate.getRole() != null) {
+                    duplicate.getRole().getRestrictions().remove(duplicate);
+                }
+                entityManager.remove(duplicate);
+            }
+            entityManager.flush();
+            reloadCache();
+        }
+        return ids;
     }
 
     /**
