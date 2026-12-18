@@ -243,6 +243,29 @@ public class RestrictionTest {
     }
 
     @Test
+    public void shouldReportOnlySurplusIdsInCleanupPreview() {
+        when(permissionBoundary.cleanupDuplicateRestrictions(true)).thenReturn(List.of(8, 12));
+
+        Response response = rest.cleanupDuplicateRestrictions(true);
+
+        assertEquals(OK.getStatusCode(), response.getStatus());
+        assertEquals(Map.of("dryRun", true, "duplicateCount", 2, "restrictionIds", List.of(8, 12)),
+                response.getEntity());
+        verify(permissionBoundary).cleanupDuplicateRestrictions(true);
+    }
+
+    @Test
+    public void shouldApplyCleanupOnlyWhenExplicitlyRequested() {
+        when(permissionBoundary.cleanupDuplicateRestrictions(false)).thenReturn(List.of(8));
+
+        Response response = rest.cleanupDuplicateRestrictions(false);
+
+        assertEquals(Map.of("dryRun", false, "duplicateCount", 1, "restrictionIds", List.of(8)),
+                response.getEntity());
+        verify(permissionBoundary).cleanupDuplicateRestrictions(false);
+    }
+
+    @Test
     public void shouldReturnAMapOfListOfRestrictionDTOsIfRolesHaveBeenFound() {
         // given
         PermissionEntity resourcePermission = new PermissionEntity();

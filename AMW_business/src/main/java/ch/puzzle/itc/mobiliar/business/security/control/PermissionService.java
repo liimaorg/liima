@@ -899,32 +899,19 @@ public class PermissionService implements Serializable {
      */
     public boolean identicalOrMoreGeneralRestrictionExists(RestrictionEntity newRestriction) {
         if (newRestriction.getRole() != null) {
-            return hasSimilarRoleRestriction(newRestriction);
+            return identicalOrMoreGeneralRestrictionExists(newRestriction,
+                    permissionRepository.getRoleWithRestrictions(newRestriction.getRole().getName()));
         } else if (newRestriction.getUser() != null) {
-            return hasSimilarUserRestriction(newRestriction);
+            return identicalOrMoreGeneralRestrictionExists(newRestriction,
+                    permissionRepository.getUserWithRestrictions(newRestriction.getUser().getName()));
         }
         return false;
     }
 
-    private boolean hasSimilarRoleRestriction(RestrictionEntity newRestriction) {
+    public boolean identicalOrMoreGeneralRestrictionExists(RestrictionEntity newRestriction,
+                                                           Collection<RestrictionEntity> existingRestrictions) {
         List<RestrictionEntity> similarRestrictions = new ArrayList<>();
-        Set<Map.Entry<String, List<RestrictionDTO>>> entries = getPermissions().entrySet();
-        for (Map.Entry<String, List<RestrictionDTO>> entry : entries) {
-            if (entry.getKey().equals(newRestriction.getRole().getName())) {
-                for (RestrictionDTO restrictionDTO : entry.getValue()) {
-                    if (restrictionDTO.getPermissionName().equals(newRestriction.getPermission().getValue())) {
-                        checkSimilarRestrictions(newRestriction.getPermission().getValue(), newRestriction.getAction(), newRestriction.getContext(), newRestriction.getResourceGroup(), newRestriction.getResourceType(), similarRestrictions, restrictionDTO.getRestriction());
-                    }
-                }
-                return aMoreGeneralRestrictionExists(newRestriction, similarRestrictions);
-            }
-        }
-        return false;
-    }
-
-    private boolean hasSimilarUserRestriction(RestrictionEntity newRestriction) {
-        List<RestrictionEntity> similarRestrictions = new ArrayList<>();
-        for (RestrictionEntity restrictionEntity : getUserRestrictions(newRestriction.getUser().getName())) {
+        for (RestrictionEntity restrictionEntity : existingRestrictions) {
             if (restrictionEntity.getPermission().getValue().equals(newRestriction.getPermission().getValue())) {
                 checkSimilarRestrictions(newRestriction.getPermission().getValue(), newRestriction.getAction(), newRestriction.getContext(), newRestriction.getResourceGroup(), newRestriction.getResourceType(), similarRestrictions, restrictionEntity);
             }

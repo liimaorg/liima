@@ -1425,15 +1425,15 @@ public class PermissionServiceTest {
 		restriction.setAction(Action.UPDATE);
 		restriction.setContext(envC);
 		restriction.setPermission(permission);
-		myRoles = new HashMap<>();
-		myRoles.put(role.getName(), Arrays.asList(new RestrictionDTOBuilder().buildRestrictionDTO(Permission.RESOURCE, restriction)));
-		permissionService.rolesWithRestrictions = myRoles;
+		permissionService.rolesWithRestrictions = Collections.emptyMap();
+		when(permissionRepository.getRoleWithRestrictions(role.getName())).thenReturn(Arrays.asList(restriction));
 
 		// when
 		boolean exists = permissionService.identicalOrMoreGeneralRestrictionExists(restriction);
 
 		// then
 		assertTrue(exists);
+		verify(permissionRepository).getRoleWithRestrictions(role.getName());
 	}
 
 	@Test
@@ -1453,6 +1453,8 @@ public class PermissionServiceTest {
 		myRoles = new HashMap<>();
 		permissionService.rolesWithRestrictions = myRoles;
 		when(permissionRepository.getUserWithRestrictions("tester")).thenReturn(Arrays.asList(restriction));
+		permissionService.userRestrictions = new HashMap<>();
+		permissionService.userRestrictions.put("tester", Collections.emptyList());
 
 		// when
 		boolean exists = permissionService.identicalOrMoreGeneralRestrictionExists(restriction);
@@ -1487,9 +1489,7 @@ public class PermissionServiceTest {
 		newRestriction.setPermission(permission);
 		newRestriction.setResourceGroup(resourceGroup);
 
-		myRoles = new HashMap<>();
-		myRoles.put(role.getName(), Arrays.asList(new RestrictionDTOBuilder().buildRestrictionDTO(Permission.RESOURCE, existingRestriction)));
-		permissionService.rolesWithRestrictions = myRoles;
+		when(permissionRepository.getRoleWithRestrictions(role.getName())).thenReturn(Arrays.asList(existingRestriction));
 
 		// when
 		boolean exists = permissionService.identicalOrMoreGeneralRestrictionExists(newRestriction);
@@ -1524,9 +1524,7 @@ public class PermissionServiceTest {
 		newRestriction.setContext(envC);
 		newRestriction.setPermission(permission);
 
-		myRoles = new HashMap<>();
-		myRoles.put(role.getName(), Arrays.asList(new RestrictionDTOBuilder().buildRestrictionDTO(Permission.RESOURCE, existingRestriction)));
-		permissionService.rolesWithRestrictions = myRoles;
+		when(permissionRepository.getRoleWithRestrictions(role.getName())).thenReturn(Arrays.asList(existingRestriction));
 
 		// when
 		boolean exists = permissionService.identicalOrMoreGeneralRestrictionExists(newRestriction);
@@ -1563,9 +1561,7 @@ public class PermissionServiceTest {
 		newRestriction.setResourceGroup(resourceGroup);
 		newRestriction.setId(1);
 
-		myRoles = new HashMap<>();
-		myRoles.put(role.getName(), Arrays.asList(new RestrictionDTOBuilder().buildRestrictionDTO(Permission.RESOURCE, existingRestriction)));
-		permissionService.rolesWithRestrictions = myRoles;
+		when(permissionRepository.getRoleWithRestrictions(role.getName())).thenReturn(Arrays.asList(existingRestriction));
 
 		// when
 		boolean exists = permissionService.identicalOrMoreGeneralRestrictionExists(newRestriction);
@@ -1609,10 +1605,8 @@ public class PermissionServiceTest {
 		newRestriction.setResourceGroup(resourceGroup);
 		newRestriction.setId(1);
 
-		myRoles = new HashMap<>();
-		myRoles.put(role.getName(), Arrays.asList(new RestrictionDTOBuilder().buildRestrictionDTO(Permission.RESOURCE, existingRestriction),
-				new RestrictionDTOBuilder().buildRestrictionDTO(Permission.RESOURCE, anotherExistingRestriction)));
-		permissionService.rolesWithRestrictions = myRoles;
+		when(permissionRepository.getRoleWithRestrictions(role.getName()))
+				.thenReturn(Arrays.asList(existingRestriction, anotherExistingRestriction));
 
 		// when
 		boolean exists = permissionService.identicalOrMoreGeneralRestrictionExists(newRestriction);
