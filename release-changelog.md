@@ -1,10 +1,16 @@
 # Unreleased
-* Angular: keep deployment order stable when reapplying the latest deployment job filter.
-* Angular: fix resource properties and relations not being editable for roles with resource type or resource group restricted permissions.
-* Permissions:
+* Add database constraints against duplicate resource relations.
+* **Breaking change:** Remove `POST /resources/relations/merge-duplicates`, its migration service, and dedicated tests.
+* **Cleanup required before upgrading:** Back up the database, pause all writers, and run the duplicate-relation cleanup on an earlier release that still provides the endpoint. Verify `groupCount=0` in a final dry run, then upgrade and apply the uniqueness constraints before resuming writers. See the [cleanup instructions](AMW_db_scripts/rel_cleanup/README.md).
+
+# v1.18.16
+* Angular: keep deployment order stable when reapplying the latest deployment job filter [#1085](https://github.com/liimaorg/liima/pull/1085)
+* Angular: fix resource properties and relations not being editable for roles with resource type or resource group restricted permissions [#1088](https://github.com/liimaorg/liima/pull/1088)
+* Permissions [#1087](https://github.com/liimaorg/liima/pull/1087):
   * Check new and updated grants against current database records instead of the authorization cache. Bulk creation reads existing grants once per role/user and also checks grants accepted earlier in the request.
-  * Add `POST /permissions/restrictions/cleanup-duplicates?dryRun=true` (the default) to preview surplus exact duplicates. Requires `ASSIGN_REMOVE_PERMISSION` with `DELETE`; explicitly set `dryRun=false` to remove them, keeping the lowest ID per grant and preserving distinct users. Deletions are audited and the local permission cache is refreshed; other instances refresh through the existing scheduled audit-revision check. Back up the database and pause permission writers before applying cleanup.
-  * Prepare null-safe unique indexes for Oracle, PostgreSQL and H2 in `unique_restrictions.xml`. The include is commented out, so no uniqueness migration runs automatically. Enable it only after cleanup and suitable handling of concurrent uniqueness conflicts; until then, concurrent writes can still create duplicates.
+  * Add `POST /permissions/restrictions/cleanup-duplicates?dryRun=true` (the default) to preview surplus exact duplicates. Requires `ASSIGN_REMOVE_PERMISSION` with `DELETE`; explicitly set `dryRun=false` to remove them, keeping the lowest ID per grant and preserving distinct users. Deletions are audited and the local permission cache is refreshed; other instances refresh through the existing scheduled audit-revision check.
+  * **⚠️ CLEANUP REQUIRED BEFORE ENABLING THE UNIQUE INDEXES:** Back up the database, pause permission writers, and run the cleanup endpoint in this release before updating to the next.
+* Dependencies: update `org.codehaus.mojo:extra-enforcer-rules` to 1.14.0 [#1086](https://github.com/liimaorg/liima/pull/1086)
 
 # v1.18.15
 * Angular: fix resource navigation getting stuck after a failed test generation caused by a missing runtime [#1084](https://github.com/liimaorg/liima/pull/1084)
