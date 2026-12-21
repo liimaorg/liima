@@ -1,5 +1,18 @@
 # Duplicate relation cleanup
 
+## Availability and upgrade order
+
+The duplicate-relation migration endpoint has been removed from the release that
+introduces database uniqueness constraints for resource relations. The instructions
+below apply only to an earlier Liima release that still provides the endpoint.
+
+Before upgrading, back up the database, pause all writers, and complete the cleanup
+on that earlier release. Verify that a final dry run reports `groupCount=0` before
+deploying the new release and applying its database migrations. Keep writers paused
+until the upgrade is complete. Existing duplicates will prevent the uniqueness
+constraints from being installed; this release no longer provides the cleanup
+endpoint.
+
 ## Why this is needed
 
 Adding the same related resource more than once in Angular could create duplicate
@@ -15,7 +28,7 @@ before installing the uniqueness constraints.
 
 ## How it works
 
-Deploy the backend endpoint first:
+On the earlier release, use the backend endpoint:
 `POST /resources/relations/merge-duplicates` (relative to the REST
 application root).
 
