@@ -13,5 +13,7 @@ public interface PropertyDescriptorData {
     String getDefaultValue();
     String getExampleValue();
     String getComment();
+    /** Id of the property type, null for a custom property */
+    Integer getPropertyTypeId();
     List<String> getPropertyTags();
 }

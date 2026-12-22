@@ -198,29 +198,20 @@ export class PropertyEditComponent {
   }
 
   private findMatchingPropertyType(property: PropertyDescriptor): PropertyType | null {
-    // If propertyTypeEntity is provided, use it directly
-    if (property.propertyTypeEntity) {
-      return property.propertyTypeEntity;
-    }
-
-    // Try exact match: validation regex + encrypted flag
-    const exactMatch = this.propertyTypes().find(
-      (t) => t.validationRegex === property.validationRegex && t.encrypted === property.encrypted,
-    );
-    if (exactMatch) {
-      return exactMatch;
-    }
-
-    // Fallback: match by validation regex only
-    return this.propertyTypes().find((t) => t.validationRegex === property.validationRegex) ?? null;
+    // Descriptors without a type are custom, the same way the JSF UI treats them
+    const typeId = property.propertyTypeId ?? 0;
+    return this.propertyTypes().find((t) => t.id === typeId) ?? null;
   }
 
   onPropertyTypeChange(typeId: number) {
     const selectedType = this.propertyTypes().find((t) => t.id === typeId);
     if (selectedType) {
       this.selectedPropertyType.set(selectedType);
-      this.form.controls.validationRegex.setValue(selectedType.validationRegex);
-      this.form.controls.encrypted.setValue(selectedType.encrypted);
+      // Custom has no validation of its own, so keep whatever the user entered
+      if (selectedType.id !== 0) {
+        this.form.controls.validationRegex.setValue(selectedType.validationRegex);
+        this.form.controls.encrypted.setValue(selectedType.encrypted);
+      }
 
       // Merge property type tags with existing tags
       const existingTags = this.tags();
@@ -244,7 +235,8 @@ export class PropertyEditComponent {
     if (this.formValid() && this.selectedPropertyType()) {
       const descriptor: PropertyDescriptor = {
         ...this.form.getRawValue(),
-        propertyTypeEntity: this.selectedPropertyType()!,
+        // Custom (id 0) only exists in the dropdown; the backend expects no type
+        propertyTypeId: this.selectedPropertyType()!.id === 0 ? null : this.selectedPropertyType()!.id,
         propertyTags: this.tags(),
         id: this._descriptorId() || undefined,
       };

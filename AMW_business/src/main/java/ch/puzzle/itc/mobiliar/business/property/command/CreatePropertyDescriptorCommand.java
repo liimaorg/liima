@@ -27,6 +27,7 @@ public class CreatePropertyDescriptorCommand implements PropertyDescriptorComman
     private final String defaultValue;
     private final String exampleValue;
     private final String comment;
+    private final Integer propertyTypeId;
     private final List<String> propertyTags;
 
     public CreatePropertyDescriptorCommand(Integer resourceId, Integer resourceTypeId, PropertyDescriptorData data) throws IllegalArgumentException {
@@ -48,6 +49,7 @@ public class CreatePropertyDescriptorCommand implements PropertyDescriptorComman
         this.defaultValue = data.getDefaultValue();
         this.exampleValue = data.getExampleValue();
         this.comment = data.getComment();
+        this.propertyTypeId = data.getPropertyTypeId();
         this.propertyTags = data.getPropertyTags();
         validate(this);
     }

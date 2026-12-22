@@ -132,7 +132,7 @@ public class PropertyTypeService {
         log.info("Property type: " + propertyTypeEntity.getPropertyTypeName() + " successfully deleted.");
     }
 
-    private PropertyTypeEntity getById(int id) throws NotFoundException {
+    public PropertyTypeEntity getById(int id) throws NotFoundException {
         PropertyTypeEntity propertyTypeEntity = entityManager.find(PropertyTypeEntity.class, id);
 
         if (propertyTypeEntity == null) {
