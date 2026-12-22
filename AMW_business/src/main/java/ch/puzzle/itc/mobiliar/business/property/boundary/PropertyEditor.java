@@ -732,7 +732,9 @@ public class PropertyEditor {
         }
     }
 
-    private void populatePropertyDescriptorFromCommand(PropertyDescriptorEntity entity, PropertyDescriptorCommandData command) {
+    private void populatePropertyDescriptorFromCommand(PropertyDescriptorEntity entity, PropertyDescriptorCommandData command) throws NotFoundException {
+        Integer propertyTypeId = command.getPropertyTypeId();
+        entity.setPropertyTypeEntity(propertyTypeId == null ? null : propertyTypeService.getById(propertyTypeId));
         entity.setPropertyName(command.getName());
         entity.setDisplayName(command.getDisplayName());
         entity.setValidationLogic(command.getValidationRegex());

@@ -49,7 +49,9 @@ public class PropertyDescriptorDTO {
     
     private String comment;
     
-    private PropertyTypeDTO propertyTypeEntity;
+    private Integer propertyTypeId;
+
+    private String propertyTypeName;
     
     private List<PropertyTagDTO> propertyTags;
 
@@ -68,16 +70,10 @@ public class PropertyDescriptorDTO {
         this.comment = entity.getPropertyComment();
         
         if (entity.getPropertyTypeEntity() != null) {
-            // Create a simplified PropertyTypeDTO without lazy-loaded tags
-            PropertyTypeDTO typeDTO = new PropertyTypeDTO();
-            typeDTO.setId(entity.getPropertyTypeEntity().getId());
-            typeDTO.setName(entity.getPropertyTypeEntity().getPropertyTypeName());
-            typeDTO.setEncrypted(entity.getPropertyTypeEntity().isEncrypt());
-            typeDTO.setValidationRegex(entity.getPropertyTypeEntity().getValidationRegex());
-            typeDTO.setPropertyTags(new ArrayList<>());
-            this.propertyTypeEntity = typeDTO;
+            this.propertyTypeId = entity.getPropertyTypeEntity().getId();
+            this.propertyTypeName = entity.getPropertyTypeEntity().getPropertyTypeName();
         }
-        
+
         this.propertyTags = new ArrayList<>();
         for (PropertyTagEntity tag : entity.getPropertyTags()) {
             this.propertyTags.add(new PropertyTagDTO(tag));
@@ -106,6 +102,8 @@ public class PropertyDescriptorDTO {
             public String getExampleValue() { return exampleValue; }
             @Override
             public String getComment() { return comment; }
+            @Override
+            public Integer getPropertyTypeId() { return propertyTypeId; }
             @Override
             public List<String> getPropertyTags() {
                 return propertyTags != null 
