@@ -48,7 +48,9 @@ export class ResourceTypeFunctionsListComponent {
         canAdd:
           this.contextId() === 1 &&
           this.authService.hasPermission(RESOURCETYPE_PERM, 'CREATE', this.resourceType().name),
-        canEdit: this.authService.hasPermission(RESOURCETYPE_PERM, 'UPDATE', this.resourceType().name),
+        canEdit:
+          this.contextId() === 1 &&
+          this.authService.hasPermission(RESOURCETYPE_PERM, 'UPDATE', this.resourceType().name),
         canDelete:
           this.contextId() === 1 &&
           this.authService.hasPermission(RESOURCETYPE_PERM, 'DELETE', this.resourceType().name),
@@ -97,7 +99,7 @@ export class ResourceTypeFunctionsListComponent {
       miks: new Set<string>(),
       content: '',
     };
-    modalRef.componentInstance.canEdit = this.permissions().canEdit;
+    modalRef.componentInstance.canEdit = this.permissions().canAdd;
     modalRef.componentInstance.saveFunction
       .pipe(takeUntil(this.destroy$))
       .subscribe((functionData: ResourceFunction) => this.createFunction(functionData));

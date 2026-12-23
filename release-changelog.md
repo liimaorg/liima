@@ -3,6 +3,9 @@
 * **Breaking change:** Remove `POST /resources/relations/merge-duplicates`, its migration service, and dedicated tests.
 * **Cleanup required before upgrading:** Back up the database, pause all writers, and run the duplicate-relation cleanup on an earlier release that still provides the endpoint. Verify `groupCount=0` in a final dry run, then upgrade and apply the uniqueness constraints before resuming writers. See the [cleanup instructions](AMW_db_scripts/rel_cleanup/README.md).
 * Angular: fix the Save button in the property descriptor dialog doing nothing for descriptors without a matching property type, and keep the custom validation when selecting the Custom property type. The property type of a descriptor is now persisted by the REST API: `propertyTypeEntity` in the property descriptor DTO is replaced by `propertyTypeId` (null for custom) and `propertyTypeName`.
+* Angular: disable resource property fields when the user lacks update permission.
+* Angular: show template view/edit links in the global context for users with scoped read permission, while keeping updates restricted to update permission.
+* Angular: align function and release permissions with the JSF pages: functions can only be edited in the global context, the new function dialog requires create permission, and creating a release requires the copy-from-resource permissions.
 
 # v1.18.16
 * Angular: keep deployment order stable when reapplying the latest deployment job filter [#1085](https://github.com/liimaorg/liima/pull/1085)

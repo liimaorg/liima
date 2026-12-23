@@ -66,7 +66,7 @@
       [disabled]="isDisabled()"
     ></textarea>
   }
-  @if (canReset() && (!property().encrypted || canDecrypt())) {
+  @if (canEdit() && canReset() && (!property().encrypted || canDecrypt())) {
     <button
       type="button"
       [id]="resetId()"

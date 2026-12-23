@@ -168,6 +168,30 @@ describe('PropertyFieldComponent', () => {
     expect(input?.getAttribute('placeholder')).toBe('DEFAULT');
   });
 
+  it('should disable property inputs and hide reset controls without edit permission', async () => {
+    componentRef.setInput(
+      'property',
+      baseProperty({ definedInContext: true, value: 'CURRENT', replacedValue: 'PARENT' }),
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.canEdit()).toBe(false);
+    expect(component.isDisabled()).toBe(true);
+    const input: HTMLInputElement | null = fixture.nativeElement.querySelector('input.property-input');
+    expect(input?.disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('.reset-btn')).toBeNull();
+  });
+
+  it('should disable property textareas without edit permission', async () => {
+    componentRef.setInput('property', baseProperty({ value: 'a'.repeat(71) }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const textarea: HTMLTextAreaElement | null = fixture.nativeElement.querySelector('textarea.property-input');
+    expect(textarea?.disabled).toBe(true);
+  });
+
   it('should not render reset button when property is not defined in current context', () => {
     componentRef.setInput('property', baseProperty({ definedInContext: false, value: 'X', replacedValue: '' }));
     fixture.detectChanges();
@@ -181,6 +205,7 @@ describe('PropertyFieldComponent', () => {
       'property',
       baseProperty({ name: 'pNull', definedInContext: true, value: null, replacedValue: '' }),
     );
+    componentRef.setInput('canEdit', true);
     fixture.detectChanges();
 
     const reset: HTMLButtonElement | null = fixture.nativeElement.querySelector(`#${component.resetId()}`);
@@ -199,7 +224,11 @@ describe('PropertyFieldComponent', () => {
         optional: true,
       }),
     );
+    componentRef.setInput('canEdit', true);
     fixture.detectChanges();
+
+    const input: HTMLInputElement | null = fixture.nativeElement.querySelector('input.property-input');
+    expect(input?.disabled).toBe(false);
 
     const resetSpy = vi.fn();
     component.resetChange.subscribe(resetSpy);

@@ -80,7 +80,19 @@ export class ResourceReleasesComponent {
       const resourceTypeName = this.resource()?.type ?? undefined;
       const resourceGroupId = this.resource()?.resourceGroupId ?? undefined;
       return {
-        canAddRelease: this.authService.hasPermission('RESOURCE', 'CREATE', resourceTypeName, resourceGroupId),
+        // creating a release copies the current release, the backend requires the same permissions
+        canAddRelease:
+          this.authService.hasPermission('RESOURCE', 'CREATE', resourceTypeName, resourceGroupId) &&
+          this.authService.hasPermission(
+            'RESOURCE_RELEASE_COPY_FROM_RESOURCE',
+            'ALL',
+            resourceTypeName,
+            resourceGroupId,
+          ) &&
+          this.authService.hasPermission('RESOURCE', 'READ', resourceTypeName, resourceGroupId) &&
+          this.authService.hasPermission('RESOURCE_TEMPLATE', 'READ', resourceTypeName, resourceGroupId) &&
+          this.authService.hasPermission('RESOURCE_AMWFUNCTION', 'READ', resourceTypeName, resourceGroupId) &&
+          this.authService.hasPermission('RESOURCE_PROPERTY_DECRYPT', 'ALL', resourceTypeName, resourceGroupId),
         canChangeRelease: this.authService.hasPermission('RELEASE', 'UPDATE', resourceTypeName, resourceGroupId),
         canDeleteRelease: this.authService.hasPermission('RESOURCE', 'DELETE', resourceTypeName, resourceGroupId),
       };

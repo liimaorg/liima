@@ -45,7 +45,7 @@ export class PropertyFieldComponent {
   displayLabel = computed(() => this.property().displayName || this.property().name);
   hasError = computed(() => this.touched() && !!this.validationError());
   canReset = computed(() => !!this.property().definedInContext);
-  isDisabled = computed(() => this.property().disabled || this.isLoading());
+  isDisabled = computed(() => this.property().disabled || this.isLoading() || !this.canEdit());
   isEncrypted = computed(() => !!this.property().encrypted);
 
   showProperty = computed(() => {

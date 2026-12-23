@@ -57,12 +57,14 @@ export class ResourceFunctionsListComponent implements OnInit, OnDestroy {
             this.resource().type,
             this.resource().resourceGroupId,
           ),
-        canEdit: this.authService.hasPermission(
-          RESOURCE_PERM,
-          'UPDATE',
-          this.resource().type,
-          this.resource().resourceGroupId,
-        ),
+        canEdit:
+          this.contextId() === 1 &&
+          this.authService.hasPermission(
+            RESOURCE_PERM,
+            'UPDATE',
+            this.resource().type,
+            this.resource().resourceGroupId,
+          ),
         canDelete:
           this.contextId() === 1 &&
           this.authService.hasPermission(
@@ -127,7 +129,7 @@ export class ResourceFunctionsListComponent implements OnInit, OnDestroy {
       miks: new Set<string>(),
       content: '',
     };
-    modalRef.componentInstance.canEdit = this.permissions().canEdit;
+    modalRef.componentInstance.canEdit = this.permissions().canAdd;
     modalRef.componentInstance.saveFunction
       .pipe(takeUntil(this.destroy$))
       .subscribe((functionData: ResourceFunction) => this.createFunction(functionData));
