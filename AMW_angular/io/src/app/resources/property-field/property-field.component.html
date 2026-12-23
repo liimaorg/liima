@@ -10,7 +10,7 @@
   </label>
   <div class="justify-content-end gap-1 align-items-center">
     @if (isEditable()) {
-      @if (canEdit()) {
+      @if (canEdit() && canEditDescriptor()) {
         <app-button
           title="Edit"
           [size]="'sm'"

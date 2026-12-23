@@ -184,6 +184,7 @@ public class ResourceRelationsByIdRest {
             @Parameter(description = "Relation ID") @PathParam("relationId") Integer relationId,
             TemplateDTO request)
             throws AMWException {
+        request.setId(null);
         TemplateDescriptorEntity template = templateMapper.toTemplateDescriptorEntity(request, null);
         templateEditor.saveTemplateForRelation(template, relationId, true);
         return Response.status(Response.Status.OK).build();

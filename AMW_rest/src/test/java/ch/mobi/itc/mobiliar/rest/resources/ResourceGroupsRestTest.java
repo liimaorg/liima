@@ -21,6 +21,7 @@
 package ch.mobi.itc.mobiliar.rest.resources;
 
 import ch.mobi.itc.mobiliar.rest.dtos.ResourceGroupDTO;
+import ch.mobi.itc.mobiliar.rest.dtos.ResourceDTO;
 import ch.mobi.itc.mobiliar.rest.dtos.ReleaseDTO;
 import ch.mobi.itc.mobiliar.rest.dtos.ResourceReleaseCopyDTO;
 import ch.mobi.itc.mobiliar.rest.dtos.ResourceReleaseDTO;
@@ -99,6 +100,48 @@ public class ResourceGroupsRestTest {
 
     @Mock
     DeploymentBoundary deploymentBoundaryMock;
+
+    @Test
+    public void getByIdShouldIncludeApplicationServerPermissionScope() throws NotFoundException {
+        ResourceEntity application = createResourceEntity(251811, 250911, "liima", "APPLICATION");
+        ResourceEntity server = createResourceEntity(251810, 250910, "liima-app-server", "APPLICATIONSERVER");
+        when(resourceBoundaryMock.getResource(application.getId())).thenReturn(application);
+        when(resourceLocatorMock.getApplicationServerForApplication(application)).thenReturn(server);
+
+        ResourceDTO result = (ResourceDTO) rest.getById(application.getId()).getEntity();
+
+        assertEquals(application.getResourceGroup().getId(), result.getResourceGroupId());
+        assertEquals(server.getId(), result.getApplicationServerId());
+        assertEquals(server.getName(), result.getApplicationServerName());
+        assertEquals(server.getResourceGroup().getId(), result.getApplicationServerResourceGroupId());
+        verify(resourceLocatorMock).getApplicationServerForApplication(application);
+        verifyNoMoreInteractions(resourceLocatorMock);
+    }
+
+    @Test
+    public void getByIdShouldOmitApplicationServerScopeWhenThereIsNoServer() throws NotFoundException {
+        ResourceEntity application = createResourceEntity(251811, 250911, "liima", "APPLICATION");
+        when(resourceBoundaryMock.getResource(application.getId())).thenReturn(application);
+
+        ResourceDTO result = (ResourceDTO) rest.getById(application.getId()).getEntity();
+
+        assertFalse(result.isHasApplicationServer());
+        assertNull(result.getApplicationServerResourceGroupId());
+    }
+
+    @Test
+    public void getByIdShouldNotExposeApplicationServerScopeForContainer() throws NotFoundException {
+        ResourceEntity application = createResourceEntity(251811, 250911, "liima", "APPLICATION");
+        ResourceEntity container = createResourceEntity(1, 2, APPSERVERCONTAINER.getDisplayName(), "APPLICATIONSERVER");
+        when(resourceBoundaryMock.getResource(application.getId())).thenReturn(application);
+        when(resourceLocatorMock.getApplicationServerForApplication(application)).thenReturn(container);
+
+        ResourceDTO result = (ResourceDTO) rest.getById(application.getId()).getEntity();
+
+        assertTrue(result.isHasApplicationServer());
+        assertNull(result.getApplicationServerId());
+        assertNull(result.getApplicationServerResourceGroupId());
+    }
 
     @Test
     public void getResourcesWhenTypeIsNullAndNoRessourceGroupsShouldReturnEmptyResult() {
@@ -202,6 +245,20 @@ public class ResourceGroupsRestTest {
             resourceGroupEntity.setResourceType(resourceType);
         }
         return resourceGroupEntity;
+    }
+
+    private ResourceEntity createResourceEntity(Integer id, Integer groupId, String name, String type) {
+        ResourceGroupEntity group = createResourceGroupEntity(name, type);
+        group.setId(groupId);
+        ResourceEntity resource = new ResourceEntity();
+        resource.setId(id);
+        resource.setResourceGroup(group);
+        resource.setName(name);
+        resource.setResourceType(group.getResourceType());
+        ReleaseEntity release = new ReleaseEntity();
+        release.setName("RL-25.10");
+        resource.setRelease(release);
+        return resource;
     }
 
     @Test

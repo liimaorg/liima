@@ -19,6 +19,7 @@ import { NgTemplateOutlet } from '@angular/common';
 export class PropertiesListComponent {
   properties = input.required<Property[]>();
   canEdit = input<boolean>(false);
+  canEditDescriptor = input<boolean>(true);
   canDecrypt = input<boolean>(false);
   canDelete = input<boolean>(false);
   isLoading = input<boolean>(false);

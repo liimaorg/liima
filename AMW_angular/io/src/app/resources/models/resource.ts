@@ -15,4 +15,5 @@ export interface Resource {
   hasApplicationServer?: boolean;
   applicationServerId?: number;
   applicationServerName?: string;
+  applicationServerResourceGroupId?: number;
 }

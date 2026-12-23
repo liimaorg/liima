@@ -319,7 +319,7 @@ public class PermissionBoundary implements Serializable {
             return permissionService.hasPermission(Permission.RESOURCE_TEMPLATE, null, action, resource.getResourceGroup(), null);
         }
         ResourceTypeEntity type = resourceTypeRepository.find(resourceTypeEntityId);
-        return permissionService.hasPermission(Permission.RESOURCE_TEMPLATE, null, action, null, type);
+        return permissionService.hasPermission(Permission.RESOURCETYPE_TEMPLATE, null, action, null, type);
     }
 
     public boolean canCreateResourceInstance(DefaultResourceTypeDefinition type) {

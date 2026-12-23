@@ -60,11 +60,13 @@ describe('ResourceRelationsComponent', () => {
           useValue: {
             relations: groupedRelationsSignal,
             relationProperties: signal([]),
+            resourceRelationTemplates: signal([]),
             isLoadingRelations: signal(false),
             isLoadingRelationProperties: signal(false),
             addResourceRelation,
             setIdForResourceRelations: vi.fn(),
             setIdsForRelationProperties: vi.fn(),
+            setIdsForResourceRelationTemplates: vi.fn(),
           },
         },
         { provide: ResourceActivationService, useValue: { activations: signal([]) } },
@@ -97,6 +99,41 @@ describe('ResourceRelationsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should enable relation property values only with update permission', async () => {
+    resourceSignal.set(currentResource('current'));
+    const permissions = signal({ canUpdateProperty: true, canDecryptProperties: false });
+    component['permissions'] = permissions;
+    groupedRelationsSignal.set({
+      runtime: [],
+      consumed: [
+        {
+          id: 20,
+          slaveId: 2,
+          relatedResourceName: 'related',
+          type: 'Webservice',
+          relatedResourceRelease: 'current',
+          relationName: 'primary',
+          relationType: 'consumed',
+        },
+      ],
+      provided: [],
+      unresolved: [],
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('.relation-detail-body .property-input');
+    expect(input).not.toBeNull();
+    expect(input.disabled).toBe(false);
+    expect(fixture.nativeElement.querySelector('.relation-detail-body [data-testid="button-edit"]')).toBeNull();
+
+    permissions.set({ canUpdateProperty: false, canDecryptProperties: false });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(input.disabled).toBe(true);
   });
 
   it.each(['APPLICATION', 'APPLICATIONSERVER', 'RUNTIME', '"APPLICATION"'])(

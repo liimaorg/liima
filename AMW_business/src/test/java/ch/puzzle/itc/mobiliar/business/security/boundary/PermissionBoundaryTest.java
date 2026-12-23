@@ -1309,4 +1309,13 @@ public class PermissionBoundaryTest {
         verify(permissionService, times(0)).reloadCache();
     }
 
+    @Test
+    public void canModifyTemplateOfResourceTypeShouldCheckResourceTypeTemplatePermission() {
+        ResourceTypeEntity type = new ResourceTypeEntity();
+        Mockito.when(resourceTypeRepository.find(3)).thenReturn(type);
+        Mockito.when(permissionService.hasPermission(Permission.RESOURCETYPE_TEMPLATE, null, Action.UPDATE, null, type)).thenReturn(true);
+
+        org.junit.jupiter.api.Assertions.assertTrue(permissionBoundary.canModifyTemplateOfResourceOrResourceType(null, 3, Action.UPDATE));
+        Mockito.verify(permissionService, Mockito.never()).hasPermission(Mockito.eq(Permission.RESOURCE_TEMPLATE), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any());
+    }
 }

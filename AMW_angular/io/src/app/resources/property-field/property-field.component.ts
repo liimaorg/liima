@@ -24,6 +24,7 @@ export class PropertyFieldComponent {
   mode = input<'resource' | 'resourceType'>('resource');
   resetToken = input<number>(0);
   canEdit = input<boolean>(false);
+  canEditDescriptor = input<boolean>(true);
   canDecrypt = input<boolean>(false);
   canDelete = input<boolean>(false);
   isLoading = input<boolean>(false);

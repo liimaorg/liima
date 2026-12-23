@@ -1,4 +1,12 @@
 # Unreleased
+* Angular: restore editing related-resource and resource-type relation property values for authorized users while keeping descriptor editing disabled.
+* Angular: show the Test Generation action only with test-generation read permission for the application server's resource group, type, and selected context, matching JSF. Include the server's resource group ID in the resource API response to avoid an extra request.
+* Angular: make resource and resource type function editors read-only for view-only users, including revision comparisons.
+* Fix loading consumed and provided relation templates failing with an unknown-entity error during permission checks.
+* Prevent updating another relation's template through a relation-template endpoint; relation-template creation now ignores submitted template IDs.
+* Require scoped template read permission for template revision lists and contents, including resource and resource type relation templates.
+* Grant the built-in `viewer` role read-only access to resource type functions.
+* Fix backend permission checks for templates: resource type templates are now checked against `RESOURCETYPE_TEMPLATE` when saved from the JSF screen, new relation templates require `CREATE` instead of `UPDATE`, and the template REST endpoints and relation template lookups now require `READ` permission (403 or filtered result otherwise).
 * Add database constraints against duplicate resource relations.
 * **Breaking change:** Remove `POST /resources/relations/merge-duplicates`, its migration service, and dedicated tests.
 * **Cleanup required before upgrading:** Back up the database, pause all writers, and run the duplicate-relation cleanup on an earlier release that still provides the endpoint. Verify `groupCount=0` in a final dry run, then upgrade and apply the uniqueness constraints before resuming writers. See the [cleanup instructions](AMW_db_scripts/rel_cleanup/README.md).

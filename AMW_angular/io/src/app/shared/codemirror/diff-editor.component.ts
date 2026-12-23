@@ -208,8 +208,10 @@ export class DiffEditorComponent implements OnChanges, OnInit, OnDestroy, Contro
     if (changes['diffConfig']) {
       this.mergeView?.reconfigure({ diffConfig: this.diffConfig });
     }
-    if (changes['disabled']) {
+    if (changes['disableA']) {
       this.setEditable('a', !this.disableA);
+    }
+    if (changes['disableB']) {
       this.setEditable('b', !this.disableB);
     }
 

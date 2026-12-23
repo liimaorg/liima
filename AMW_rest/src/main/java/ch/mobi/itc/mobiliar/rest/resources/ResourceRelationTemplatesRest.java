@@ -25,8 +25,12 @@ import ch.puzzle.itc.mobiliar.business.resourcerelation.boundary.ResourceRelatio
 import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.ConsumedResourceRelationEntity;
 import ch.puzzle.itc.mobiliar.business.template.control.TemplatesScreenDomainService;
 import ch.puzzle.itc.mobiliar.business.template.entity.TemplateDescriptorEntity;
+import ch.puzzle.itc.mobiliar.business.security.boundary.PermissionBoundary;
+import ch.puzzle.itc.mobiliar.business.security.entity.Action;
+import ch.puzzle.itc.mobiliar.business.security.entity.Permission;
 import ch.puzzle.itc.mobiliar.common.exception.NotFoundException;
 import ch.puzzle.itc.mobiliar.common.exception.ResourceNotFoundException;
+import ch.puzzle.itc.mobiliar.common.exception.NotAuthorizedException;
 import ch.puzzle.itc.mobiliar.common.exception.ValidationException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -54,6 +58,9 @@ public class ResourceRelationTemplatesRest {
 
     @Inject
     TemplatesScreenDomainService templateService;
+
+    @Inject
+    PermissionBoundary permissionBoundary;
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
@@ -102,6 +109,10 @@ public class ResourceRelationTemplatesRest {
 
         List<TemplateDescriptorEntity> templates = new ArrayList<>();
         for (ConsumedResourceRelationEntity resRel : resRelList) {
+            if (!permissionBoundary.hasPermission(Permission.RESOURCE_TEMPLATE, null, Action.READ,
+                    resRel.getMasterResource(), null)) {
+                throw new NotAuthorizedException("Not authorized to read the templates of this resource relation");
+            }
             List<TemplateDescriptorEntity> temp = templateService.getTemplatesForResourceRelation(resRel);
             for (TemplateDescriptorEntity t : temp) {
                 t.setRelatedResourceIdentifier(resRel.getIdentifier());

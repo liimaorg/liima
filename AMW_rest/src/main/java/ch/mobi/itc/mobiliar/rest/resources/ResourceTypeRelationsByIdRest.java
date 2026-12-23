@@ -244,6 +244,7 @@ public class ResourceTypeRelationsByIdRest {
             @Parameter(description = "Resource type ID") @PathParam("id") Integer resourceTypeId,
             @Parameter(description = "Relation ID") @PathParam("relationId") Integer relationId,
             TemplateDTO request) throws ValidationException {
+        request.setId(null);
         TemplateDescriptorEntity template = templateMapper.toTemplateDescriptorEntity(request, null);
         templateEditor.saveTemplateForRelation(template, relationId, false);
         return Response.status(Response.Status.OK).build();
