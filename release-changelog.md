@@ -1,4 +1,5 @@
 # Unreleased
+* Angular: refresh permissions after creating resources, applications, or application servers so automatically assigned admin access works without a browser reload.
 * Angular: include the NODE resource type when adding a relation to an application server, matching JSF.
 * Angular: only offer applications not yet assigned to an application server in the "Add Application" dialog and reject adding an already assigned application, matching JSF.
 * Angular: keep the "Add Application" button visible after opening the add dialog so multiple applications can be added without reloading.

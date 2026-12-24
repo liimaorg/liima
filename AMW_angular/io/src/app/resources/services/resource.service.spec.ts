@@ -4,19 +4,86 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { Resource } from '../models/resource';
 import { Release } from '../models/release';
+import { signal } from '@angular/core';
+import { AuthService } from '../../auth/auth.service';
+import { EnvironmentService } from '../../deployment/environment.service';
 
 describe('ResourceService', () => {
   let httpTestingController: HttpTestingController;
   let resourceService: ResourceService;
+  const resource: Resource = {
+    id: 11,
+    name: 'new-resource',
+    type: 'custom',
+    version: '',
+    defaultRelease: {
+      id: 1,
+      release: 'release',
+      installationInProductionAt: 0,
+      relations: [],
+      properties: [],
+      resourceTags: [],
+    },
+    releases: [],
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
-      providers: [ResourceService, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()],
+      providers: [
+        ResourceService,
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+        { provide: EnvironmentService, useValue: { contexts: signal([]) } },
+      ],
     });
 
     httpTestingController = TestBed.inject(HttpTestingController);
     resourceService = TestBed.inject(ResourceService);
+    httpTestingController.expectOne('/AMW_rest/resources/permissions/restrictions/ownRestrictions/').flush([]);
+  });
+
+  afterEach(() => {
+    httpTestingController.verify();
+  });
+
+  it('should load newly assigned permissions after creating a resource', () => {
+    const authService = TestBed.inject(AuthService);
+    const onCreated = vi.fn();
+
+    resourceService.createResourceForResourceType(resource).subscribe(onCreated);
+    httpTestingController.expectNone('/AMW_rest/resources/permissions/restrictions/ownRestrictions/');
+    const request = httpTestingController.expectOne('/AMW_rest/resources/resources');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(resource);
+    request.flush(resource);
+
+    expect(onCreated).toHaveBeenCalledWith(resource);
+    expect(authService.hasPermission('RESOURCE', 'UPDATE', 'custom', 42)).toBe(false);
+    httpTestingController.expectOne('/AMW_rest/resources/permissions/restrictions/ownRestrictions/').flush([
+      {
+        permission: { name: 'RESOURCE' },
+        action: 'ALL',
+        resourceGroupId: 42,
+        resourceTypeName: null,
+        resourceTypePermission: 'ANY',
+        contextName: null,
+      },
+    ]);
+    expect(authService.hasPermission('RESOURCE', 'UPDATE', 'custom', 42)).toBe(true);
+    expect(authService.hasPermission('RESOURCE', 'UPDATE', 'custom', 43)).toBe(false);
+  });
+
+  it('should propagate creation errors without refreshing permissions', () => {
+    const onError = vi.fn();
+
+    resourceService.createResourceForResourceType(resource).subscribe({ error: onError });
+    httpTestingController
+      .expectOne('/AMW_rest/resources/resources')
+      .flush('Forbidden', { status: 403, statusText: 'Forbidden' });
+
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ status: 403 }));
+    httpTestingController.expectNone('/AMW_rest/resources/permissions/restrictions/ownRestrictions/');
   });
 
   it('should have a getAll method', () => {

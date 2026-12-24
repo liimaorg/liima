@@ -2,14 +2,16 @@ import { inject, Injectable, signal, WritableSignal } from '@angular/core';
 import { BaseService } from '../base/base.service';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable, of, Subject } from 'rxjs';
-import { catchError, map, shareReplay, switchMap } from 'rxjs/operators';
+import { catchError, map, shareReplay, switchMap, tap } from 'rxjs/operators';
 import { AppServer } from './app-server';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AppCreate } from './app-create';
+import { AuthService } from '../auth/auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class AppsService extends BaseService {
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
   private appsUrl = `${this.getBaseUrl()}/apps`;
 
   private reload$ = new Subject<void>();
@@ -51,7 +53,10 @@ export class AppsService extends BaseService {
       .post<string>(`${this.appsUrl}/appServer?appServerName=${appServer.name}&releaseId=${appServer.release.id}`, {
         headers: this.getHeaders(),
       })
-      .pipe(catchError(this.handleError));
+      .pipe(
+        tap(() => this.authService.refreshData()),
+        catchError(this.handleError),
+      );
   }
 
   createApp(app: AppCreate) {
@@ -60,13 +65,19 @@ export class AppsService extends BaseService {
         .post<AppCreate>(`${this.appsUrl}/appWithServer`, app, {
           headers: this.getHeaders(),
         })
-        .pipe(catchError(this.handleError));
+        .pipe(
+          tap(() => this.authService.refreshData()),
+          catchError(this.handleError),
+        );
     }
 
     return this.http
       .post<AppCreate>(`${this.appsUrl}?appName=${app.appName}&releaseId=${app.appReleaseId}`, app, {
         headers: this.getHeaders(),
       })
-      .pipe(catchError(this.handleError));
+      .pipe(
+        tap(() => this.authService.refreshData()),
+        catchError(this.handleError),
+      );
   }
 }
