@@ -25,6 +25,8 @@ import ch.puzzle.itc.mobiliar.common.exception.ResourceNotFoundException;
 import ch.puzzle.itc.mobiliar.common.exception.ValidationException;
 
 import javax.validation.constraints.NotNull;
+import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceGroupEntity;
+
 import java.util.List;
 
 /**
@@ -41,5 +43,12 @@ public interface ListApplicationsForAppServerUseCase {
      * @throws ValidationException if the resource ID is invalid
      */
     List<ConsumedResourceRelationEntity> listApplications(@NotNull Integer resourceId)
+            throws ResourceNotFoundException, ValidationException;
+
+    /**
+     * Get the application groups which can be added to the given application server: applications
+     * without any server and applications consumed by other releases of the same server group.
+     */
+    List<ResourceGroupEntity> listAvailableApplications(@NotNull Integer resourceId)
             throws ResourceNotFoundException, ValidationException;
 }

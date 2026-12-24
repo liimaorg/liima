@@ -2,7 +2,7 @@
 <app-tile-component
   [title]="'Applications'"
   [actionName]="'Add Application'"
-  [canAction]="permissions().canUpdate && availableApplications().length === 0"
+  [canAction]="permissions().canUpdate"
   [isCollapsed]="false"
   [noContent]="!applications() || applications().length === 0"
   [notAllowed]="false"
@@ -51,7 +51,7 @@
   <app-modal-header [title]="'Add Application'" (cancelAction)="modal.dismiss('Cross click')"></app-modal-header>
   <div class="modal-body">
     @if (availableApplications().length === 0) {
-      <p>No applications available to add. All applications are already configured.</p>
+      <p>No applications available to add. All applications are already assigned to an application server.</p>
     } @else {
       <div class="mb-3">
         <label for="applicationSelect" class="form-label">Select Application</label>

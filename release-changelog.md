@@ -1,4 +1,6 @@
 # Unreleased
+* Angular: only offer applications not yet assigned to an application server in the "Add Application" dialog and reject adding an already assigned application, matching JSF.
+* Angular: keep the "Add Application" button visible after opening the add dialog so multiple applications can be added without reloading.
 * Angular: keep the Save/Cancel buttons of property panels outside the scroll area and always visible (disabled without changes) to avoid layout shifts.
 * Angular: mask encrypted property values in the config overview while retaining environment and origin details.
 * Angular: encrypt existing property values when a property descriptor is changed to encrypted.

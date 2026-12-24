@@ -20,6 +20,7 @@
 
 package ch.mobi.itc.mobiliar.rest.resources;
 
+import ch.mobi.itc.mobiliar.rest.dtos.ApplicationGroupDTO;
 import ch.mobi.itc.mobiliar.rest.dtos.ApplicationRelationDTO;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.boundary.AddApplicationCommand;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.boundary.AddApplicationToAppServerUseCase;
@@ -60,7 +61,7 @@ public class ResourceApplicationsRest {
 
     @GET
     @Produces(APPLICATION_JSON)
-    @Operation(summary = "Get all applications for an application server resource")
+    @Operation(summary = "Get all applications assigned to an application server resource")
     public Response getApplications(
             @Parameter(description = "The application server resource ID", required = true)
             @PathParam("resourceId") @NotNull Integer resourceId) 
@@ -72,6 +73,23 @@ public class ResourceApplicationsRest {
                 .map(ApplicationRelationDTO::from)
                 .collect(Collectors.toList());
         
+        return Response.ok(dtos).build();
+    }
+
+    @GET
+    @Path("/available")
+    @Produces(APPLICATION_JSON)
+    @Operation(summary = "Get all applications which can be added to an application server resource")
+    public Response getAvailableApplications(
+            @Parameter(description = "The application server resource ID", required = true)
+            @PathParam("resourceId") @NotNull Integer resourceId)
+            throws ResourceNotFoundException, ValidationException {
+
+        List<ApplicationGroupDTO> dtos = listApplicationsUseCase.listAvailableApplications(resourceId).stream()
+                .map(g -> new ApplicationGroupDTO(g.getId(), g.getName()))
+                .sorted(java.util.Comparator.comparing(ApplicationGroupDTO::getName, String.CASE_INSENSITIVE_ORDER))
+                .collect(Collectors.toList());
+
         return Response.ok(dtos).build();
     }
 
