@@ -39,6 +39,7 @@ public class ServerTuple {
 	private String host;
 	private String appServer;
 	private Integer appServerId;
+	private Integer appServerResourceGroupId;
 	private String appServerRelease;
 	private String runtime;
 	private String node;
@@ -53,10 +54,11 @@ public class ServerTuple {
 	
 	public ServerTuple() {}
 
-	public ServerTuple(String host, String appServer, Integer appServerId, String appServerRelease, String runtime, String node,
+	public ServerTuple(String host, String appServer, Integer appServerId, Integer appServerResourceGroupId, String appServerRelease, String runtime, String node,
 			Integer nodeId, String nodeRelease, String domain, Integer domainId, String environment, Integer environmentId, Integer nodeRelationId, boolean definedOnNode) {
 		this.appServer = appServer;
 		this.appServerId = appServerId;
+		this.appServerResourceGroupId = appServerResourceGroupId;
 		this.appServerRelease = appServerRelease;
 		this.runtime = runtime;
 		this.node = node;
@@ -85,6 +87,7 @@ public class ServerTuple {
 				Objects.equals(nodeRelease, that.nodeRelease) &&
 				Objects.equals(environment, that.environment) &&
 				Objects.equals(appServerId, that.appServerId) &&
+				Objects.equals(appServerResourceGroupId, that.appServerResourceGroupId) &&
 				Objects.equals(nodeId, that.nodeId) &&
 				Objects.equals(nodeRelationId, that.nodeRelationId) &&
 				Objects.equals(environmentId, that.environmentId) &&
@@ -95,13 +98,13 @@ public class ServerTuple {
 	@Override
 	public int hashCode() {
 
-		return Objects.hash(host, appServer, appServerRelease, runtime, node, nodeRelease, environment, appServerId, nodeId, nodeRelationId, environmentId, domain, domainId, definedOnNode);
+		return Objects.hash(host, appServer, appServerRelease, runtime, node, nodeRelease, environment, appServerId, appServerResourceGroupId, nodeId, nodeRelationId, environmentId, domain, domainId, definedOnNode);
 	}
 
 	//workaround for cb.literal(true) throwing a null pointer exception
-	public ServerTuple(String host, String appServer, Integer appServerId, String appServerRelease, String runtime, String node,
+	public ServerTuple(String host, String appServer, Integer appServerId, Integer appServerResourceGroupId, String appServerRelease, String runtime, String node,
 			Integer nodeId, String nodeRelease, String domain, Integer domainId, String environment, Integer environmentId, Integer nodeRelationId, int definedOnNode) {
-		this(host, appServer, appServerId, appServerRelease, runtime, node, nodeId, nodeRelease, domain, domainId, environment, environmentId, nodeRelationId, definedOnNode == 1);
+		this(host, appServer, appServerId, appServerResourceGroupId, appServerRelease, runtime, node, nodeId, nodeRelease, domain, domainId, environment, environmentId, nodeRelationId, definedOnNode == 1);
 	}
 
 	@Override

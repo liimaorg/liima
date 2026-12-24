@@ -18,6 +18,7 @@ describe(ServersListComponent.name, () => {
       nodeRelease: '1.1',
       environment: 'A',
       appServerId: 1,
+      appServerResourceGroupId: 11,
       nodeId: 2,
       nodeRelationId: 12,
       environmentId: 3,
@@ -34,6 +35,7 @@ describe(ServersListComponent.name, () => {
       nodeRelease: '1.2',
       environment: 'B',
       appServerId: 2,
+      appServerResourceGroupId: 12,
       nodeId: 3,
       nodeRelationId: 23,
       environmentId: 4,
@@ -54,7 +56,7 @@ describe(ServersListComponent.name, () => {
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
     componentRef.setInput('servers', servers);
-    componentRef.setInput('canReadAppServer', true);
+    componentRef.setInput('canReadAppServer', () => true);
     componentRef.setInput('canReadResources', false);
     componentRef.setInput('linkToHostUrl', '/link/to/host');
     fixture.detectChanges();
@@ -64,7 +66,7 @@ describe(ServersListComponent.name, () => {
     expect(component).toBeDefined();
     expect(component.servers().length).toBe(2);
     expect(component.canReadResources()).toBe(false);
-    expect(component.canReadAppServer()).toBe(true);
+    expect(component.canReadAppServer()(servers[0])).toBe(true);
     expect(component.linkToHostUrl()).toEqual('/link/to/host');
   });
 
@@ -74,10 +76,14 @@ describe(ServersListComponent.name, () => {
     expect(component.serversTableData()[0].nodeLinkUrl).toBeNull();
 
     componentRef.setInput('canReadResources', true);
-    componentRef.setInput('canReadAppServer', false);
+    componentRef.setInput('canReadAppServer', () => false);
 
     expect(component.serversTableData()[0].nodeLinkUrl).toBe('#/resource/edit?ctx=3&id=2');
     expect(component.serversTableData()[0].appServerLinkUrl).toBeNull();
+
+    componentRef.setInput('canReadAppServer', (server: Server) => server.appServerResourceGroupId === 11);
+    expect(component.serversTableData()[0].appServerLinkUrl).toBe('#/resource/edit?ctx=3&id=1&rel=12');
+    expect(component.serversTableData()[1].appServerLinkUrl).toBeNull();
   });
 
   it('should omit relation selection when no node relation is available', () => {

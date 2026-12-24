@@ -49,7 +49,7 @@ export class PropertyFieldTooltipComponent {
         this.property().overwriteInfos?.map((info) => ({
           col1: info.env || '-',
           col2: info.origin || '-',
-          col3: info.val || '-',
+          col3: this.property().encrypted ? '********' : info.val || '-',
         })) || []
       );
     }

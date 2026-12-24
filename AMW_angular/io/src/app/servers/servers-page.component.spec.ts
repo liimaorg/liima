@@ -6,6 +6,9 @@ import { RouterModule } from '@angular/router';
 import { ENVIRONMENT } from '../core/amw-constants';
 import { ServersPageComponent } from './servers-page.component';
 import { ConfigurationService } from '../shared/service/configuration.service';
+import { AuthService } from '../auth/auth.service';
+import { Restriction } from '../auth/restriction';
+import { EnvironmentService } from '../deployment/environment.service';
 
 describe(ServersPageComponent.name, () => {
   let component: ServersPageComponent;
@@ -32,6 +35,56 @@ describe(ServersPageComponent.name, () => {
   it('should create', () => {
     expect(component).toBeTruthy();
     expect(component.isLoading).toBe(false);
+  });
+
+  it('should show AppServer links for READ granted on the AppServer group and row context', () => {
+    const restrictions = signal<Restriction[]>([
+      {
+        id: 1,
+        roleName: 'viewer',
+        userName: '',
+        permission: { name: 'RESOURCE', old: false, longName: 'Resource' },
+        action: 'READ',
+        resourceTypePermission: 'ANY',
+        resourceTypeName: 'APPLICATIONSERVER',
+        resourceGroupId: 250910,
+        contextName: 'DEV',
+      },
+    ]);
+    TestBed.inject(AuthService).restrictions = restrictions;
+    TestBed.inject(EnvironmentService).contexts = signal([
+      { id: 3, name: 'DEV', nameAlias: 'DEV', parentName: 'GLOBAL', parentId: 1, selected: false, disabled: false },
+      {
+        id: 4,
+        name: 'PROD',
+        nameAlias: 'PROD',
+        parentName: 'GLOBAL',
+        parentId: 1,
+        selected: false,
+        disabled: false,
+      },
+    ]);
+    const server = {
+      host: 'host',
+      appServer: 'liima-app-server',
+      appServerId: 251810,
+      appServerResourceGroupId: 250910,
+      appServerRelease: 'RL-25.10',
+      runtime: '',
+      node: '',
+      nodeId: 1,
+      nodeRelationId: null,
+      nodeRelease: '',
+      environment: 'DEV',
+      environmentId: 3,
+      domain: '',
+      domainId: '1',
+      definedOnNode: true,
+    };
+
+    expect(component.canReadAppServer(server)).toBe(true);
+    expect(component.canReadAppServer({ ...server, appServerResourceGroupId: 250911 })).toBe(false);
+    expect(component.canReadAppServer({ ...server, environment: 'PROD' })).toBe(false);
   });
 
   describe('linkToHostUrl', () => {

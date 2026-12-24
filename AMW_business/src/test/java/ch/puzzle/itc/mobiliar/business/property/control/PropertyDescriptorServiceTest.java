@@ -296,6 +296,27 @@ public class PropertyDescriptorServiceTest {
     }
 
     @Test
+    public void savePropertyDescriptorEncryptsExistingPropertiesWhenManagedDescriptorWasUpdatedFirst() throws AMWException {
+        AbstractContext context = mock(AbstractContext.class);
+        PropertyDescriptorEntity descriptor = new PropertyDescriptorEntityBuilder().withId(1).build();
+        descriptor.setEncrypt(true);
+        List<PropertyTagEntity> tags = new ArrayList<>();
+        ResourceEntity resource = mock(ResourceEntity.class);
+        PropertyEntity property = mock(PropertyEntity.class);
+        TypedQuery<PropertyEntity> propertyQuery = mock(TypedQuery.class);
+        when(propertyValidationServiceMock.isValidTechnicalKey(descriptor.getPropertyName())).thenReturn(true);
+        when(entityManagerMock.find(PropertyDescriptorEntity.class, descriptor.getId())).thenReturn(descriptor);
+        when(entityManagerMock.merge(descriptor)).thenReturn(descriptor);
+        when(entityManagerMock.createQuery(anyString(), eq(PropertyEntity.class))).thenReturn(propertyQuery);
+        when(propertyQuery.setParameter(eq("descriptor"), any())).thenReturn(propertyQuery);
+        when(propertyQuery.getResultList()).thenReturn(Collections.singletonList(property));
+
+        service.savePropertyDescriptor(context, descriptor, tags, resource, false);
+
+        verify(property).encrypt();
+    }
+
+    @Test
     public void deletePropertyDescriptorByOwnerWhenDeletingOwnerIsOwnerOfDescriptorAndNoPropertiesShouldDeletePropertyDescriptor()
             throws AMWException {
         // given

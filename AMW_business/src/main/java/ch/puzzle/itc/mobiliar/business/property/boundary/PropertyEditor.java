@@ -700,15 +700,16 @@ public class PropertyEditor {
             if (existingEntity == null) {
                 throw new NotFoundException("Property descriptor not found");
             }
-            
+
+            boolean wasEncrypted = existingEntity.isEncrypt();
             populatePropertyDescriptorFromCommand(existingEntity, command);
             
             String tagsString = convertTagListToString(command.getPropertyTags());
             
             if (command.isForResource()) {
-                return savePropertyDescriptorForResource(command.getResourceId(), existingEntity, tagsString);
+                return savePropertyDescriptorForResource(command.getResourceId(), existingEntity, tagsString, wasEncrypted);
             } else {
-                return savePropertyDescriptorForResourceType(command.getResourceTypeId(), existingEntity, tagsString);
+                return savePropertyDescriptorForResourceType(command.getResourceTypeId(), existingEntity, tagsString, wasEncrypted);
             }
         } catch (AMWException e) {
             throw new IllegalStateException(e.getMessage(), e);
@@ -799,13 +800,17 @@ public class PropertyEditor {
      * Checks Permissions and Persists the given property descriptor to the database for resource instance
      */
     public PropertyDescriptorEntity savePropertyDescriptorForResource(Integer resourceId, PropertyDescriptorEntity descriptor, String propertyTagsString) throws AMWException {
+        return savePropertyDescriptorForResource(resourceId, descriptor, propertyTagsString, null);
+    }
+
+    private PropertyDescriptorEntity savePropertyDescriptorForResource(Integer resourceId, PropertyDescriptorEntity descriptor, String propertyTagsString, Boolean wasEncrypted) throws AMWException {
         ResourceEntity attachedResource = entityManager.find(ResourceEntity.class, resourceId);
         // verify if modifications are allowed
         permissionBoundary.checkPermissionAndFireException(Permission.RESOURCE, null, Action.UPDATE, attachedResource.getResourceGroup(), null, null);
-        return savePropertyDescriptorResource(resourceId, descriptor, propertyTagsString);
+        return savePropertyDescriptorResource(resourceId, descriptor, propertyTagsString, wasEncrypted);
     }
 
-    private PropertyDescriptorEntity savePropertyDescriptorResource(Integer resourceId, PropertyDescriptorEntity descriptor, String propertyTagsString) throws AMWException {
+    private PropertyDescriptorEntity savePropertyDescriptorResource(Integer resourceId, PropertyDescriptorEntity descriptor, String propertyTagsString, Boolean wasEncrypted) throws AMWException {
         ResourceEntity attachedResource = entityManager.find(ResourceEntity.class, Objects.requireNonNull(resourceId));
         ResourceContextEntity resourceContext = attachedResource.getOrCreateContext(contextService.getGlobalResourceContextEntity());
         ResourceTypeContextEntity resourceTypeContextEntity = attachedResource.getResourceType().getOrCreateContext(contextService.getGlobalResourceContextEntity());
@@ -815,23 +820,33 @@ public class PropertyEditor {
             throw new AMWException("Failure - duplicate propertydescriptors: " + duplicatePropertyDescriptorNames);
         }
 
-        return propertyDescriptorService.savePropertyDescriptor(resourceContext, descriptor, propertyTagEditingService.convertToTags(propertyTagsString), attachedResource);
+        List<PropertyTagEntity> tags = propertyTagEditingService.convertToTags(propertyTagsString);
+        return wasEncrypted == null
+                ? propertyDescriptorService.savePropertyDescriptor(resourceContext, descriptor, tags, attachedResource)
+                : propertyDescriptorService.savePropertyDescriptor(resourceContext, descriptor, tags, attachedResource, wasEncrypted);
     }
 
     /**
      * Checks Permissions and Persists the given property descriptor to the database for resource type
      */
     public PropertyDescriptorEntity savePropertyDescriptorForResourceType(Integer resourceTypeId, PropertyDescriptorEntity descriptor, String propertyTagsString) throws AMWException {
+        return savePropertyDescriptorForResourceType(resourceTypeId, descriptor, propertyTagsString, null);
+    }
+
+    private PropertyDescriptorEntity savePropertyDescriptorForResourceType(Integer resourceTypeId, PropertyDescriptorEntity descriptor, String propertyTagsString, Boolean wasEncrypted) throws AMWException {
         ResourceTypeEntity attachedResourceType = entityManager.find(ResourceTypeEntity.class, resourceTypeId);
         // verify if modifications are allowed
         permissionBoundary.checkPermissionAndFireException(Permission.RESOURCETYPE, null, Action.UPDATE, null, attachedResourceType, null);
-        return savePropertyDescriptorResourceType(resourceTypeId, descriptor, propertyTagsString);
+        return savePropertyDescriptorResourceType(resourceTypeId, descriptor, propertyTagsString, wasEncrypted);
     }
 
-    private PropertyDescriptorEntity savePropertyDescriptorResourceType(Integer resourceTypeId, PropertyDescriptorEntity descriptor, String propertyTagsString) throws AMWException {
+    private PropertyDescriptorEntity savePropertyDescriptorResourceType(Integer resourceTypeId, PropertyDescriptorEntity descriptor, String propertyTagsString, Boolean wasEncrypted) throws AMWException {
         ResourceTypeEntity attachedResourceType = entityManager.find(ResourceTypeEntity.class, resourceTypeId);
         ResourceTypeContextEntity resourceTypeContextEntity = attachedResourceType.getOrCreateContext(contextService.getGlobalResourceContextEntity());
-        return propertyDescriptorService.savePropertyDescriptor(resourceTypeContextEntity, descriptor, propertyTagEditingService.convertToTags(propertyTagsString), attachedResourceType);
+        List<PropertyTagEntity> tags = propertyTagEditingService.convertToTags(propertyTagsString);
+        return wasEncrypted == null
+                ? propertyDescriptorService.savePropertyDescriptor(resourceTypeContextEntity, descriptor, tags, attachedResourceType)
+                : propertyDescriptorService.savePropertyDescriptor(resourceTypeContextEntity, descriptor, tags, attachedResourceType, wasEncrypted);
     }
 
     /**

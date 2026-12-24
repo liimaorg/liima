@@ -1,4 +1,7 @@
 # Unreleased
+* Angular: mask encrypted property values in the config overview while retaining environment and origin details.
+* Angular: encrypt existing property values when a property descriptor is changed to encrypted.
+* Angular: show AppServer links on the servers page when the user has READ permission for that AppServer group and context.
 * Angular: restore editing related-resource and resource-type relation property values for authorized users while keeping descriptor editing disabled.
 * Angular: show the Test Generation action only with test-generation read permission for the application server's resource group, type, and selected context, matching JSF. Include the server's resource group ID in the resource API response to avoid an extra request.
 * Angular: make resource and resource type function editors read-only for view-only users, including revision comparisons.

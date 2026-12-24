@@ -11,6 +11,7 @@ import { ServersFilterComponent } from './servers-filter/servers-filter.componen
 import { EnvironmentService } from '../deployment/environment.service';
 import { isServerFilterEmpty, ServerFilter } from './servers-filter/server-filter';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Server } from './server';
 
 @Component({
   selector: 'app-servers-page',
@@ -34,7 +35,7 @@ import { ActivatedRoute, Router } from '@angular/router';
             <div class="card-body">
               <app-servers-list
                 [servers]="servers()"
-                [canReadAppServer]="permissions().canReadAppServer"
+                [canReadAppServer]="canReadAppServer"
                 [canReadResources]="permissions().canReadResources"
                 [linkToHostUrl]="linkToHostUrl()"
               />
@@ -63,6 +64,16 @@ export class ServersPageComponent implements OnInit {
     return this.serversService.servers();
   });
   configuration: Signal<Config[]> = this.configurationService.configuration;
+  canReadAppServer = (server: Server) =>
+    server.appServerId != null &&
+    server.appServerResourceGroupId != null &&
+    this.authService.hasPermission(
+      'RESOURCE',
+      'READ',
+      'APPLICATIONSERVER',
+      server.appServerResourceGroupId,
+      server.environment,
+    );
 
   ngOnInit() {
     this.route.queryParams.subscribe((params: ServerFilter) => {
@@ -87,12 +98,10 @@ export class ServersPageComponent implements OnInit {
   permissions = computed(() => {
     if (this.authService.restrictions().length > 0) {
       return {
-        canReadAppServer: this.authService.hasPermission('RESOURCE', 'CREATE', 'APPLICATION'),
         canReadResources: this.authService.hasPermission('RESOURCE', 'READ'),
       };
     } else {
       return {
-        canReadAppServer: false,
         canReadResources: false,
       };
     }
