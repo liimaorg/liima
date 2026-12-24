@@ -139,8 +139,9 @@ public class FunctionsBoundary {
             permissionBoundary.checkPermissionAndFireException(Permission.RESOURCETYPE_AMWFUNCTION, null, Action.DELETE,
                     null, functionToDelete.getResourceType(), "missing Permission to delete ResourceType functions");
         } else {
+            ResourceEntity resource = functionToDelete.getResource();
             permissionBoundary.checkPermissionAndFireException(Permission.RESOURCE_AMWFUNCTION, null, Action.DELETE,
-                    functionToDelete.getResource().getResourceGroup(), null,
+                    resource.getResourceGroup(), resource.getResourceType(),
                     "missing Permission to delete Resource functions");
         }
 
@@ -198,8 +199,9 @@ public class FunctionsBoundary {
             permissionBoundary.checkPermissionAndFireException(Permission.RESOURCETYPE_AMWFUNCTION, null, Action.UPDATE,
                     null, amwFunction.getResourceType(), "missing Permission to save ResourceType functions");
         } else {
+            ResourceEntity resource = amwFunction.getResource();
             permissionBoundary.checkPermissionAndFireException(Permission.RESOURCE_AMWFUNCTION, null, Action.UPDATE,
-                    amwFunction.getResource().getResourceGroup(), null,
+                    resource.getResourceGroup(), resource.getResourceType(),
                     "missing Permission to save Resource functions");
         }
 
@@ -214,7 +216,7 @@ public class FunctionsBoundary {
             throw new NotFoundException("Function or Resource not found");
         }
         permissionBoundary.checkPermissionAndFireException(Permission.RESOURCE_AMWFUNCTION, null, Action.UPDATE,
-                resource.getResourceGroup(), null, "missing Permission to overwrite Resource functions");
+                resource.getResourceGroup(), resource.getResourceType(), "missing Permission to overwrite Resource functions");
 
         AmwFunctionEntity overwritingFunction = functionService.overwriteResourceFunction(functionBody, functionToOverwrite, resource);
         freemarkerValidator.validateFreemarkerSyntax(overwritingFunction.getDecoratedImplementation());

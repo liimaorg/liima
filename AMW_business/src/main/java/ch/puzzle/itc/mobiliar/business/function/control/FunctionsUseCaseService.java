@@ -212,9 +212,9 @@ public class FunctionsUseCaseService implements
             permissionBoundary.checkPermissionAndFireException(Permission.RESOURCETYPE_AMWFUNCTION, null, Action.DELETE,
                     null, functionToDelete.getResourceType(), "missing Permission to delete ResourceType functions");
         } else {
-            ResourceGroupEntity group = functionToDelete.getResource() != null ? functionToDelete.getResource().getResourceGroup() : null;
+            ResourceEntity resource = functionToDelete.getResource();
             permissionBoundary.checkPermissionAndFireException(Permission.RESOURCE_AMWFUNCTION, null, Action.DELETE,
-                    group, null,
+                    resource.getResourceGroup(), resource.getResourceType(),
                     "missing Permission to delete Resource functions");
         }
 

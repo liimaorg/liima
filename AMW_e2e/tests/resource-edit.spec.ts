@@ -77,7 +77,7 @@ test.describe.serial("Resource Edit Page - Properties", () => {
     await propertyInput.fill("temporary-value");
     await page.keyboard.press("Tab");
 
-    const cancelButton = page.getByRole("button", { name: "Cancel" });
+    const cancelButton = page.locator("app-resource-properties").getByRole("button", { name: "Cancel" });
     await expect(cancelButton).toBeVisible();
     await cancelButton.click();
 
@@ -94,8 +94,8 @@ test.describe.serial("Resource Edit Page - Properties", () => {
   test("should disable save button when no changes", async ({ page }) => {
     await page.getByRole("button", { name: "D (TEST)" }).click();
 
-    // Save button should not be visible when no changes
-    await expect(page.locator("app-resource-properties").getByTestId("button-save")).not.toBeVisible();
+    // Save button should be disabled when no changes
+    await expect(page.locator("app-resource-properties").getByTestId("button-save")).toBeDisabled();
   });
 });
 
