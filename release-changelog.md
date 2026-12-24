@@ -1,4 +1,5 @@
 # Unreleased
+* Angular: keep the Save/Cancel buttons of property panels outside the scroll area and always visible (disabled without changes) to avoid layout shifts.
 * Angular: mask encrypted property values in the config overview while retaining environment and origin details.
 * Angular: encrypt existing property values when a property descriptor is changed to encrypted.
 * Angular: show AppServer links on the servers page when the user has READ permission for that AppServer group and context.
