@@ -80,6 +80,9 @@ describe('ResourceRelationsComponent', () => {
               ]),
             ),
             getRootResourceTypes: vi.fn(() => of([])),
+            getResourceTypeByName: vi.fn(() =>
+              of({ id: 12, name: 'NODE', hasChildren: false, children: [] }),
+            ),
           },
         },
         { provide: ConfirmDialogService, useValue: { confirm: vi.fn(() => Promise.resolve(false)) } },
@@ -182,11 +185,10 @@ describe('ResourceRelationsComponent', () => {
 
   it('should load resource types for default resource type (APPLICATIONSERVER)', () => {
     resourceSignal.set({ ...currentResource('current'), type: 'APPLICATIONSERVER' });
-    const spy = vi.spyOn(component, 'loadAllResourceTypes' as any).mockImplementation(() => {});
-
     component.showAddRelationModal();
 
-    expect(spy).toHaveBeenCalled();
+    expect(component.resourceTypes().map((type) => type.name)).toEqual(['NODE']);
+    expect(TestBed.inject(ResourceTypesService).getResourceTypeByName).toHaveBeenCalledWith('NODE');
   });
 
   it('isNode should return true for NODE resource type', () => {
