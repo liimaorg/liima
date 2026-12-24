@@ -35,6 +35,7 @@ import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceTypeEntity;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.control.ResourceRelationService;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.AbstractResourceRelationEntity;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.ResourceRelationContextEntity;
+import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.ResourceRelationTypeContextEntity;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.ResourceRelationTypeEntity;
 import ch.puzzle.itc.mobiliar.business.security.control.PermissionService;
 import ch.puzzle.itc.mobiliar.business.security.entity.Action;
@@ -137,32 +138,45 @@ public class TemplateEditor {
         if (relationId == null) {
             return;
         }
-        HasContexts<?> resourceRelation = getResourceRelationAndCheckPermission(relationId, resourceEdit);
+        HasContexts<?> resourceRelation = getResourceRelationAndCheckPermission(relationId, resourceEdit, getAction(template));
         if (resourceRelation != null) {
+            if (template.getId() != null) {
+                TemplateDescriptorEntity existing = getTemplateById(template.getId());
+                AbstractContext owner = existing == null ? null : templateService.getOwnerOfTemplate(existing);
+                HasContexts<?> owningRelation = null;
+                if (resourceEdit && owner instanceof ResourceRelationContextEntity) {
+                    owningRelation = ((ResourceRelationContextEntity) owner).getContextualizedObject();
+                } else if (!resourceEdit && owner instanceof ResourceRelationTypeContextEntity) {
+                    owningRelation = ((ResourceRelationTypeContextEntity) owner).getContextualizedObject();
+                }
+                if (owningRelation == null || !relationId.equals(owningRelation.getId())) {
+                    throw new NotAuthorizedException("Template does not belong to this relation");
+                }
+            }
             saveTemplate(template, resourceRelation);
         }
     }
 
-    private HasContexts<?> getResourceRelationAndCheckPermission(Integer relationId, boolean resourceEdit) {
+    private HasContexts<?> getResourceRelationAndCheckPermission(Integer relationId, boolean resourceEdit, Action action) {
         HasContexts<?> resourceRelation;
         if (resourceEdit) {
             AbstractResourceRelationEntity resRel = relationService.getResourceRelation(relationId);
             resourceRelation = resRel;
             permissionService.checkPermissionAndFireException(Permission.RESOURCE_TEMPLATE,
                     null,
-                    Action.UPDATE,
+                    action,
                     resRel.getMasterResource().getResourceGroup(),
                     null,
-                    "update templates for resource relations");
+                    "create/modify templates for resource relations");
         } else {
             ResourceRelationTypeEntity resTypRel = relationService.getResourceTypeRelation(relationId);
             resourceRelation = resTypRel;
             permissionService.checkPermissionAndFireException(Permission.RESOURCETYPE_TEMPLATE,
                     null,
-                    Action.UPDATE,
+                    action,
                     null,
                     resTypRel.getResourceTypeA(),
-                    "update templates for resource type relations");
+                    "create/modify templates for resource type relations");
         }
         return resourceRelation;
     }

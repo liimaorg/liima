@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="liquibase/changesets/data/viewer_add_resource_type_function_read.xml"
+                   xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.6.xsd">
+
+    <changeSet author="liima" id="viewer_add_resource_type_function_read">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM TAMW_role WHERE name = 'viewer'</sqlCheck>
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM TAMW_permission WHERE value = 'RESOURCETYPE_AMWFUNCTION'</sqlCheck>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM TAMW_restriction
+                WHERE role_id = (SELECT id FROM TAMW_role WHERE name = 'viewer')
+                  AND permission_id = (SELECT id FROM TAMW_permission WHERE value = 'RESOURCETYPE_AMWFUNCTION')
+                  AND action IN ('READ', 'ALL')
+                  AND user_id IS NULL AND context_id IS NULL
+                  AND resourcegroup_id IS NULL AND resourcetype_id IS NULL
+                  AND resourceTypePermission = 'ANY'
+            </sqlCheck>
+        </preConditions>
+
+        <comment>Allow viewers to read resource type functions without granting write access.</comment>
+
+        <insert tableName="TAMW_restriction">
+            <column name="id" valueComputed="(SELECT COALESCE(MAX(id), 0)+1 FROM TAMW_restriction)"/>
+            <column name="role_id" valueComputed="(SELECT id FROM TAMW_role WHERE name = 'viewer')"/>
+            <column name="permission_id" valueComputed="(SELECT id FROM TAMW_permission WHERE value = 'RESOURCETYPE_AMWFUNCTION')"/>
+            <column name="action" value="READ"/>
+            <column name="resourceTypePermission" value="ANY"/>
+            <column name="v" valueNumeric="0"/>
+        </insert>
+        <update tableName="SAMW_SEQUENCES">
+            <column name="NEXT_VAL" valueComputed="(SELECT MAX(id)+1 FROM TAMW_restriction)"/>
+            <where>SEQ_NAME = 'restrictionId' AND NEXT_VAL &lt;= (SELECT MAX(id) FROM TAMW_restriction)</where>
+        </update>
+    </changeSet>
+</databaseChangeLog>

@@ -99,13 +99,21 @@ public class PropertyDescriptorService {
      * @throws AMWException is thrown when technical key is invalid or another PropertyDescriptor with same technical key already exists
      */
     public PropertyDescriptorEntity savePropertyDescriptor(AbstractContext abstractContext, PropertyDescriptorEntity descriptor, List<PropertyTagEntity> tags, ResourceEntity resource) throws AMWException {
+        return savePropertyDescriptor(abstractContext, descriptor, tags, resource, null);
+    }
+
+    public PropertyDescriptorEntity savePropertyDescriptor(AbstractContext abstractContext, PropertyDescriptorEntity descriptor, List<PropertyTagEntity> tags, ResourceEntity resource, boolean wasEncrypted) throws AMWException {
+        return savePropertyDescriptor(abstractContext, descriptor, tags, resource, Boolean.valueOf(wasEncrypted));
+    }
+
+    private PropertyDescriptorEntity savePropertyDescriptor(AbstractContext abstractContext, PropertyDescriptorEntity descriptor, List<PropertyTagEntity> tags, ResourceEntity resource, Boolean wasEncrypted) throws AMWException {
         checkForValidTechnicalKey(descriptor);
         auditService.storeIdInThreadLocalForAuditLog(resource);
         if (descriptor.getId() == null) {
             preventDuplicateTechnicalKeys(abstractContext, descriptor);
             createNewPropertyDescriptor(descriptor, abstractContext, tags);
         } else {
-            saveExistingPropertyDescriptor(descriptor, tags, resource);
+            saveExistingPropertyDescriptor(descriptor, tags, resource, wasEncrypted);
         }
 
         return descriptor;
@@ -117,13 +125,21 @@ public class PropertyDescriptorService {
      * @throws AMWException is thrown when technical key is invalid or another PropertyDescriptor with same technical key already exists
      */
     public PropertyDescriptorEntity savePropertyDescriptor(AbstractContext abstractContext, PropertyDescriptorEntity descriptor, List<PropertyTagEntity> tags, ResourceTypeEntity resourceType) throws AMWException {
+        return savePropertyDescriptor(abstractContext, descriptor, tags, resourceType, null);
+    }
+
+    public PropertyDescriptorEntity savePropertyDescriptor(AbstractContext abstractContext, PropertyDescriptorEntity descriptor, List<PropertyTagEntity> tags, ResourceTypeEntity resourceType, boolean wasEncrypted) throws AMWException {
+        return savePropertyDescriptor(abstractContext, descriptor, tags, resourceType, Boolean.valueOf(wasEncrypted));
+    }
+
+    private PropertyDescriptorEntity savePropertyDescriptor(AbstractContext abstractContext, PropertyDescriptorEntity descriptor, List<PropertyTagEntity> tags, ResourceTypeEntity resourceType, Boolean wasEncrypted) throws AMWException {
         checkForValidTechnicalKey(descriptor);
         auditService.storeIdInThreadLocalForAuditLog(resourceType);
         if (descriptor.getId() == null) {
             preventDuplicateTechnicalKeys(abstractContext, descriptor);
             createNewPropertyDescriptor(descriptor, abstractContext, tags);
         } else {
-            saveExistingPropertyDescriptor(descriptor, tags, resourceType);
+            saveExistingPropertyDescriptor(descriptor, tags, resourceType, wasEncrypted);
         }
 
         return descriptor;
@@ -269,11 +285,11 @@ public class PropertyDescriptorService {
         entityManager.persist(abstractContext);
     }
 
-    private void saveExistingPropertyDescriptor(PropertyDescriptorEntity descriptor, List<PropertyTagEntity> tags, ResourceEntity resource) {
+    private void saveExistingPropertyDescriptor(PropertyDescriptorEntity descriptor, List<PropertyTagEntity> tags, ResourceEntity resource, Boolean wasEncrypted) {
 
         PropertyDescriptorEntity oldDescriptor = entityManager.find(PropertyDescriptorEntity.class, descriptor.getId());
         List<Integer> encryptedPropertyIds = new ArrayList<>();
-        if (oldDescriptor.isEncrypt()) {
+        if (wasEncrypted != null ? wasEncrypted : oldDescriptor.isEncrypt()) {
             encryptedPropertyIds.add(oldDescriptor.getId());
         }
 
@@ -290,11 +306,11 @@ public class PropertyDescriptorService {
         manageChangeOfEncryptedPropertyDescriptor(mergedDescriptor, encryptedPropertyIds, canDecrypt);
     }
 
-    private void saveExistingPropertyDescriptor(PropertyDescriptorEntity descriptor, List<PropertyTagEntity> tags, ResourceTypeEntity resourceType) {
+    private void saveExistingPropertyDescriptor(PropertyDescriptorEntity descriptor, List<PropertyTagEntity> tags, ResourceTypeEntity resourceType, Boolean wasEncrypted) {
 
         PropertyDescriptorEntity oldDescriptor = entityManager.find(PropertyDescriptorEntity.class, descriptor.getId());
         List<Integer> encryptedPropertyIds = new ArrayList<>();
-        if (oldDescriptor.isEncrypt()) {
+        if (wasEncrypted != null ? wasEncrypted : oldDescriptor.isEncrypt()) {
             encryptedPropertyIds.add(oldDescriptor.getId());
         }
 

@@ -6,16 +6,21 @@ import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceGroupEntity;
 import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceTypeEntity;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.control.ResourceRelationService;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.AbstractResourceRelationEntity;
+import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.ResourceRelationContextEntity;
+import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.ResourceRelationTypeContextEntity;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.ResourceRelationTypeEntity;
 import ch.puzzle.itc.mobiliar.business.security.control.PermissionService;
 import ch.puzzle.itc.mobiliar.business.security.entity.Action;
 import ch.puzzle.itc.mobiliar.business.security.entity.Permission;
+import ch.puzzle.itc.mobiliar.business.template.control.TemplatesScreenDomainService;
 import ch.puzzle.itc.mobiliar.business.template.entity.TemplateDescriptorEntity;
 import ch.puzzle.itc.mobiliar.common.exception.AMWException;
 import ch.puzzle.itc.mobiliar.common.exception.NotAuthorizedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
@@ -44,6 +49,9 @@ public class TemplateEditorTest {
 
     @Mock
     ResourceRelationService relationService;
+
+    @Mock
+    TemplatesScreenDomainService templateService;
 
     TemplateDescriptorEntity templateDescriptorEntity;
 
@@ -272,6 +280,7 @@ public class TemplateEditorTest {
     @Test
     public void shouldRejectSaveTemplateForRelation_noPermissionForResource() throws AMWException {
         // given
+        templateDescriptorEntity.setId(1);
         AbstractResourceRelationEntity resourceRelation = mock(AbstractResourceRelationEntity.class);
         ResourceEntity resourceEntity = new ResourceEntity();
         resourceEntity.setResourceGroup(new ResourceGroupEntity());
@@ -286,12 +295,13 @@ public class TemplateEditorTest {
 
         // then
         assertThat(exception.getMessage(),
-                   is("Not Authorized! You're not allowed to update templates for resource relations!"));
+                   is("Not Authorized! You're not allowed to create/modify templates for resource relations!"));
     }
 
     @Test
     public void shouldAllowSaveTemplateForRelation_isResourceEdit() throws AMWException {
         // given
+        templateDescriptorEntity.setId(1);
         AbstractResourceRelationEntity resourceRelation = mock(AbstractResourceRelationEntity.class);
         ResourceEntity resourceEntity = new ResourceEntity();
         resourceEntity.setResourceGroup(new ResourceGroupEntity());
@@ -299,6 +309,31 @@ public class TemplateEditorTest {
         doReturn(resourceRelation).when(relationService).getResourceRelation(1);
         doReturn(resourceEntity).when(resourceRelation).getMasterResource();
         doReturn(true).when(permissionService).hasPermission(Permission.RESOURCE_TEMPLATE, null, Action.UPDATE, resourceEntity.getResourceGroup(), null);
+        ResourceRelationContextEntity owner = mock(ResourceRelationContextEntity.class);
+        when(entityManager.find(TemplateDescriptorEntity.class, 1)).thenReturn(templateDescriptorEntity);
+        when(templateService.getOwnerOfTemplate(templateDescriptorEntity)).thenReturn(owner);
+        when(owner.getContextualizedObject()).thenReturn(resourceRelation);
+        when(resourceRelation.getId()).thenReturn(1);
+        doNothing().when(templateEditor).saveTemplate(templateDescriptorEntity, resourceRelation);
+
+        // when
+        templateEditor.saveTemplateForRelation(templateDescriptorEntity, 1, true);
+
+        // then
+        verify(templateEditor).saveTemplate(templateDescriptorEntity, resourceRelation);
+    }
+
+    @Test
+    public void shouldRequireCreatePermissionForNewRelationTemplate() throws AMWException {
+        // given
+        AbstractResourceRelationEntity resourceRelation = mock(AbstractResourceRelationEntity.class);
+        ResourceEntity resourceEntity = new ResourceEntity();
+        resourceEntity.setResourceGroup(new ResourceGroupEntity());
+        templateDescriptorEntity.setId(null);
+
+        doReturn(resourceRelation).when(relationService).getResourceRelation(1);
+        doReturn(resourceEntity).when(resourceRelation).getMasterResource();
+        doReturn(true).when(permissionService).hasPermission(Permission.RESOURCE_TEMPLATE, null, Action.CREATE, resourceEntity.getResourceGroup(), null);
         doNothing().when(templateEditor).saveTemplate(templateDescriptorEntity, resourceRelation);
 
         // when
@@ -311,6 +346,7 @@ public class TemplateEditorTest {
     @Test
     public void shouldRejectSaveTemplateForRelation_noPermissionForResourceType() throws AMWException {
         // given
+        templateDescriptorEntity.setId(1);
         ResourceRelationTypeEntity resourceTypeRelation = mock(ResourceRelationTypeEntity.class);
         ResourceTypeEntity resourceTypeEntity = new ResourceTypeEntity();
         doReturn(resourceTypeRelation).when(relationService).getResourceTypeRelation(1);
@@ -324,18 +360,24 @@ public class TemplateEditorTest {
 
         // then
         assertThat(exception.getMessage(),
-                   is("Not Authorized! You're not allowed to update templates for resource type relations!"));
+                   is("Not Authorized! You're not allowed to create/modify templates for resource type relations!"));
     }
 
     @Test
     public void shouldAllowSaveTemplateForRelation_notResourceEdit() throws AMWException {
         // given
+        templateDescriptorEntity.setId(1);
         ResourceRelationTypeEntity resourceTypeRelation = mock(ResourceRelationTypeEntity.class);
         ResourceTypeEntity resourceTypeEntity = new ResourceTypeEntity();
         doReturn(resourceTypeRelation).when(relationService).getResourceTypeRelation(1);
         doReturn(resourceTypeEntity).when(resourceTypeRelation).getResourceTypeA();
         
         doReturn(true).when(permissionService).hasPermission(Permission.RESOURCETYPE_TEMPLATE, null, Action.UPDATE, null, resourceTypeEntity);
+        ResourceRelationTypeContextEntity owner = new ResourceRelationTypeContextEntity();
+        owner.setContextualizedObject(resourceTypeRelation);
+        when(entityManager.find(TemplateDescriptorEntity.class, 1)).thenReturn(templateDescriptorEntity);
+        when(templateService.getOwnerOfTemplate(templateDescriptorEntity)).thenReturn(owner);
+        when(resourceTypeRelation.getId()).thenReturn(1);
         doNothing().when(templateEditor).saveTemplate(templateDescriptorEntity, resourceTypeRelation);
 
         // when
@@ -343,5 +385,48 @@ public class TemplateEditorTest {
 
         // then
         verify(templateEditor).saveTemplate(templateDescriptorEntity, resourceTypeRelation);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    public void shouldRejectUpdatingAnotherRelationsTemplateDespiteUpdatePermission(boolean resourceEdit) throws AMWException {
+        templateDescriptorEntity.setId(21);
+        TemplateDescriptorEntity existing = new TemplateDescriptorEntity();
+        existing.setId(21);
+        when(entityManager.find(TemplateDescriptorEntity.class, 21)).thenReturn(existing);
+
+        if (resourceEdit) {
+            AbstractResourceRelationEntity relation = mock(AbstractResourceRelationEntity.class);
+            ResourceEntity resource = new ResourceEntity();
+            resource.setResourceGroup(new ResourceGroupEntity());
+            when(relationService.getResourceRelation(1)).thenReturn(relation);
+            when(relation.getMasterResource()).thenReturn(resource);
+            doReturn(true).when(permissionService).hasPermission(
+                    Permission.RESOURCE_TEMPLATE, null, Action.UPDATE, resource.getResourceGroup(), null);
+
+            AbstractResourceRelationEntity otherRelation = mock(AbstractResourceRelationEntity.class);
+            when(otherRelation.getId()).thenReturn(2);
+            ResourceRelationContextEntity owner = mock(ResourceRelationContextEntity.class);
+            when(owner.getContextualizedObject()).thenReturn(otherRelation);
+            when(templateService.getOwnerOfTemplate(existing)).thenReturn(owner);
+        } else {
+            ResourceRelationTypeEntity relation = mock(ResourceRelationTypeEntity.class);
+            ResourceTypeEntity type = new ResourceTypeEntity();
+            when(relationService.getResourceTypeRelation(1)).thenReturn(relation);
+            when(relation.getResourceTypeA()).thenReturn(type);
+            doReturn(true).when(permissionService).hasPermission(
+                    Permission.RESOURCETYPE_TEMPLATE, null, Action.UPDATE, null, type);
+
+            ResourceRelationTypeEntity otherRelation = new ResourceRelationTypeEntity();
+            otherRelation.setId(2);
+            ResourceRelationTypeContextEntity owner = new ResourceRelationTypeContextEntity();
+            owner.setContextualizedObject(otherRelation);
+            when(templateService.getOwnerOfTemplate(existing)).thenReturn(owner);
+        }
+
+        assertThrows(NotAuthorizedException.class,
+                () -> templateEditor.saveTemplateForRelation(templateDescriptorEntity, 1, resourceEdit));
+        verify(templateEditor, never()).saveTemplate(any(TemplateDescriptorEntity.class), any(HasContexts.class));
+        verify(entityManager, never()).merge(any());
     }
 }

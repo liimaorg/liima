@@ -21,6 +21,7 @@ public class AuditViewEntry {
     RevisionType mode;
     String editContextName;
     String relation; // consumed resource, ...
+    @Builder.Default
     boolean isObfuscatedValue = false;
 
     public String getModeAsString() {

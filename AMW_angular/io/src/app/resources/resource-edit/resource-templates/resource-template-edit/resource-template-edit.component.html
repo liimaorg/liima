@@ -30,6 +30,7 @@
             class="form-control"
             id="name"
             [(ngModel)]="template.name"
+            [disabled]="!canAddOrEdit"
             [class.is-invalid]="!isNameValid() && template && template.name && template.name.length > 0"
             [class.is-valid]="isNameValid() && template && template.name && template.name.length > 0"
             required
@@ -59,6 +60,7 @@
             class="form-control"
             id="targetPath"
             [(ngModel)]="template.targetPath"
+            [disabled]="!canAddOrEdit"
             [class.is-invalid]="
               !isValidTargetPath() && template && template.targetPath && template.targetPath.length > 0
             "
@@ -96,6 +98,7 @@
               [theme]="'light'"
               [placeholder]="'Enter your code...'"
               [lineWrapping]="wrapLinesEnabled"
+              [disabled]="!canAddOrEdit"
               [(ngModel)]="template.fileContent"
             ></app-code-editor>
           </div>
@@ -103,6 +106,7 @@
           <div class="editor border border-primary-subtle rounded">
             <app-diff-editor
               [lineWrapping]="wrapLinesEnabled"
+              [disableA]="!canAddOrEdit"
               [(ngModel)]="diffValue"
               revertControls="b-to-a"
             ></app-diff-editor>
@@ -122,6 +126,7 @@
                 [id]="targetPlatform.name"
                 [ngModel]="targetPlatform.selected"
                 (change)="selectTargetPlatform(targetPlatform)"
+                [disabled]="!canAddOrEdit"
               />
               <label class="form-check-label" [for]="targetPlatform.name">{{ targetPlatform.name }}</label>
             </div>

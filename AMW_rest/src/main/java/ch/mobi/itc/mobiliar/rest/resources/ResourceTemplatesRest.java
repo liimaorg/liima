@@ -23,16 +23,26 @@ package ch.mobi.itc.mobiliar.rest.resources;
 import ch.mobi.itc.mobiliar.rest.dtos.TemplateDTO;
 import ch.mobi.itc.mobiliar.rest.dtos.TemplateMapper;
 import ch.puzzle.itc.mobiliar.business.domain.commons.CommonDomainService;
+import ch.puzzle.itc.mobiliar.business.environment.entity.AbstractContext;
+import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceContextEntity;
 import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceEntity;
 import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceGroupEntity;
+import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceTypeContextEntity;
 import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceTypeEntity;
+import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.ResourceRelationContextEntity;
+import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.ResourceRelationTypeContextEntity;
 import ch.puzzle.itc.mobiliar.business.template.boundary.TemplateEditor;
 import ch.puzzle.itc.mobiliar.business.template.control.TemplatesScreenDomainService;
 import ch.puzzle.itc.mobiliar.business.template.entity.RevisionInformation;
 import ch.puzzle.itc.mobiliar.business.template.entity.TemplateDescriptorEntity;
+import ch.puzzle.itc.mobiliar.business.resourcegroup.boundary.ResourceLocator;
+import ch.puzzle.itc.mobiliar.business.security.boundary.PermissionBoundary;
+import ch.puzzle.itc.mobiliar.business.security.entity.Action;
+import ch.puzzle.itc.mobiliar.business.security.entity.Permission;
 import ch.puzzle.itc.mobiliar.common.exception.AMWException;
 import ch.puzzle.itc.mobiliar.common.exception.NotFoundException;
 import ch.puzzle.itc.mobiliar.common.exception.TemplateNotDeletableException;
+import ch.puzzle.itc.mobiliar.common.exception.NotAuthorizedException;
 import ch.puzzle.itc.mobiliar.common.exception.ValidationException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -75,6 +85,12 @@ public class ResourceTemplatesRest {
     private EntityManager entityManager;
 
     @Inject
+    PermissionBoundary permissionBoundary;
+
+    @Inject
+    ResourceLocator resourceLocator;
+
+    @Inject
     private CommonDomainService commonService;
 
     @GET
@@ -82,6 +98,7 @@ public class ResourceTemplatesRest {
     @Operation(summary = "Get all templates for a resource in a specific release")
     public List<TemplateDTO> getResourceTemplates(@PathParam("resourceGroupName") String resourceGroupName,
                                                   @PathParam("releaseName") String releaseName) throws ValidationException {
+        assertCanReadTemplates(resourceGroupName, releaseName);
         List<TemplateDTO> templateDTOs = new ArrayList<>();
         List<TemplateDescriptorEntity> templates = templateService.getGlobalTemplateDescriptorsForResource(resourceGroupName, releaseName);
 
@@ -100,9 +117,15 @@ public class ResourceTemplatesRest {
         if (resource == null) {
             throw new NotFoundException("Resource not found");
         }
-        List<TemplateDescriptorEntity> resourceTemplates = templateService.getGlobalTemplateDescriptorsForResource(resource);
+        List<TemplateDescriptorEntity> resourceTemplates = new ArrayList<>();
+        if (permissionBoundary.hasPermission(Permission.RESOURCE_TEMPLATE, null, Action.READ, resource, null)) {
+            resourceTemplates = templateService.getGlobalTemplateDescriptorsForResource(resource);
+        }
         resourceTemplates.forEach(template -> template.setSourceType(TemplateDescriptorEntity.TemplateSourceType.RESOURCE));
-        List<TemplateDescriptorEntity> resourceTypeTemplates = templateService.getGlobalTemplateDescriptorsForResourceType(resource.getResourceType());
+        List<TemplateDescriptorEntity> resourceTypeTemplates = new ArrayList<>();
+        if (permissionBoundary.hasPermission(Permission.RESOURCETYPE_TEMPLATE, null, Action.READ, null, resource.getResourceType())) {
+            resourceTypeTemplates = templateService.getGlobalTemplateDescriptorsForResourceType(resource.getResourceType());
+        }
         resourceTypeTemplates.forEach(template -> template.setSourceType(TemplateDescriptorEntity.TemplateSourceType.RESOURCE_TYPE));
         List<TemplateDescriptorEntity> combinedTemplates = Stream.concat(resourceTemplates.stream(), resourceTypeTemplates.stream())
                 .collect(Collectors.toList());
@@ -119,6 +142,9 @@ public class ResourceTemplatesRest {
         ResourceTypeEntity resourceType = entityManager.find(ResourceTypeEntity.class, resourceTypeId);
         if (resourceType == null) {
             throw new NotFoundException("Resource type not found");
+        }
+        if (!permissionBoundary.hasPermission(Permission.RESOURCETYPE_TEMPLATE, null, Action.READ, null, resourceType)) {
+            throw new NotAuthorizedException("Not authorized to read the templates of this resource type");
         }
         List<TemplateDescriptorEntity> templates = templateService.getGlobalTemplateDescriptorsForResourceType(resourceType);
         List<TemplateDTO> templateDTOs = new ArrayList<>();
@@ -180,6 +206,7 @@ public class ResourceTemplatesRest {
     @Path("/{id}/revisions")
     @Operation(summary = "Get all revisions of a specific resource template")
     public Response getTemplateRevisions(@PathParam("id") int id) throws NotFoundException {
+        assertCanReadTemplateRevisions(id);
         List<RevisionInformation> revisions = templateEditor.getTemplateRevisions(id);
         if (revisions.isEmpty()) {
             throw new NotFoundException("No template revisions found");
@@ -192,6 +219,7 @@ public class ResourceTemplatesRest {
     @Operation(summary = "Get a specific revision of a resource template")
     public Response getTemplateByIdAndRevision(@PathParam("id") int id, @PathParam("revisionId") int revisionId)
             throws NotFoundException {
+        assertCanReadTemplateRevisions(id);
         TemplateDescriptorEntity template = templateEditor.getTemplateByIdAndRevision(id, revisionId);
         if (template == null) {
             throw new NotFoundException("No template with id " + id + " and revision id " + revisionId + " found");
@@ -205,6 +233,7 @@ public class ResourceTemplatesRest {
     public TemplateDTO getResourceTemplate(@PathParam("resourceGroupName") String resourceGroupName,
                                            @PathParam("releaseName") String releaseName,
                                            @PathParam("templateName") String templateName) throws ValidationException, NotFoundException {
+        assertCanReadTemplates(resourceGroupName, releaseName);
         TemplateDescriptorEntity template = getTemplate(resourceGroupName, releaseName, templateName);
         if (template == null) {
             throw new NotFoundException("Template not found");
@@ -263,6 +292,38 @@ public class ResourceTemplatesRest {
 
         templateEditor.saveTemplateForResource(template, resourceGroupName, releaseName);
         return Response.ok(new TemplateDTO(template)).build();
+    }
+
+    private void assertCanReadTemplateRevisions(int id) throws NotFoundException {
+        TemplateDescriptorEntity template = templateEditor.getTemplateById(id);
+        if (template == null) {
+            throw new NotFoundException("Template not found");
+        }
+        AbstractContext owner = templateService.getOwnerOfTemplate(template);
+        boolean canRead = false;
+        if (owner instanceof ResourceContextEntity) {
+            canRead = permissionBoundary.hasPermission(Permission.RESOURCE_TEMPLATE, null, Action.READ,
+                    ((ResourceContextEntity) owner).getContextualizedObject(), null);
+        } else if (owner instanceof ResourceRelationContextEntity) {
+            canRead = permissionBoundary.hasPermission(Permission.RESOURCE_TEMPLATE, null, Action.READ,
+                    ((ResourceRelationContextEntity) owner).getContextualizedObject().getMasterResource(), null);
+        } else if (owner instanceof ResourceTypeContextEntity) {
+            canRead = permissionBoundary.hasPermission(Permission.RESOURCETYPE_TEMPLATE, null, Action.READ,
+                    null, ((ResourceTypeContextEntity) owner).getContextualizedObject());
+        } else if (owner instanceof ResourceRelationTypeContextEntity) {
+            canRead = permissionBoundary.hasPermission(Permission.RESOURCETYPE_TEMPLATE, null, Action.READ,
+                    null, ((ResourceRelationTypeContextEntity) owner).getContextualizedObject().getResourceTypeA());
+        }
+        if (!canRead) {
+            throw new NotAuthorizedException("Not authorized to read the revisions of this template");
+        }
+    }
+
+    private void assertCanReadTemplates(String resourceGroupName, String releaseName) throws ValidationException {
+        ResourceEntity resource = resourceLocator.getResourceByGroupNameAndRelease(resourceGroupName, releaseName);
+        if (resource != null && !permissionBoundary.hasPermission(Permission.RESOURCE_TEMPLATE, null, Action.READ, resource, null)) {
+            throw new NotAuthorizedException("Not authorized to read the templates of this resource");
+        }
     }
 
     private TemplateDescriptorEntity getTemplate(String resourceGroupName, String releaseName, String templateName) throws ValidationException {

@@ -57,6 +57,7 @@ public class ResourceDTO {
     private boolean hasApplicationServer;
     private Integer applicationServerId;
     private String applicationServerName;
+    private Integer applicationServerResourceGroupId;
 
     public ResourceDTO(ResourceEntity resource, List<ResourceRelationDTO> relations, List<PropertyDTO> properties, List<TemplateDTO> templates){
         this.id = resource.getRelease().getId();
@@ -109,6 +110,7 @@ public class ResourceDTO {
                 && !ApplicationServerContainer.APPSERVERCONTAINER.getDisplayName().equals(applicationServerForApplication.getName())) {
             this.applicationServerId = applicationServerForApplication.getId();
             this.applicationServerName = applicationServerForApplication.getName();
+            this.applicationServerResourceGroupId = applicationServerForApplication.getResourceGroup().getId();
         }
     }
 }

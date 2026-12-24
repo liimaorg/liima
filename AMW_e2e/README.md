@@ -8,7 +8,7 @@ Install all dependencies:
 
 ```bash
 pnpm install
-npx playwright install --with-deps
+pnx playwright install --with-deps
 ```
 
 ## Build the application

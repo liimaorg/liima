@@ -29,6 +29,7 @@ import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlRootElement;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @XmlRootElement(name = "property")
 @XmlAccessorType(XmlAccessType.FIELD)
@@ -55,7 +56,7 @@ public class PropertyExtendedDTO {
     private Integer cardinality;
     private Boolean definedInContext;
     private String originOfValue;
-    private List<PropertyEditingService.DifferingProperty> overwriteInfos;
+    private List<PropertyOverwriteInfoDTO> overwriteInfos;
 
     public PropertyExtendedDTO(ResourceEditProperty property, String context, Integer contextId, List<PropertyEditingService.DifferingProperty> propertyDiffs) {
         this.name = property.getTechnicalKey();
@@ -76,6 +77,8 @@ public class PropertyExtendedDTO {
         this.cardinality = property.getCardinalityProperty();
         this.definedInContext = contextId != null && property.isDefinedInContext(contextId);
         this.originOfValue = property.getOriginOfValue(contextId, ""); // TODO relationIdentifier needed in RelatedResources
-        this.overwriteInfos = propertyDiffs;
+        this.overwriteInfos = propertyDiffs == null ? null : propertyDiffs.stream()
+                .map(diff -> new PropertyOverwriteInfoDTO(diff, property.isEncrypted()))
+                .collect(Collectors.toList());
     }
 }

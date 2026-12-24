@@ -25,6 +25,7 @@ import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceEntity;
 import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceGroupEntity;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.boundary.AddApplicationCommand;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.boundary.AddApplicationToAppServerUseCase;
+import ch.puzzle.itc.mobiliar.business.resourcerelation.boundary.ListApplicationsForAppServerUseCase;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.boundary.RelationEditor;
 import ch.puzzle.itc.mobiliar.business.security.entity.Action;
 import ch.puzzle.itc.mobiliar.business.security.entity.Permission;
@@ -46,6 +47,9 @@ public class ApplicationServerRelationAdditionService implements AddApplicationT
 
     @Inject
     RelationEditor relationEditor;
+
+    @Inject
+    ListApplicationsForAppServerUseCase listApplicationsUseCase;
 
     @Inject
     EntityManager entityManager;
@@ -78,6 +82,12 @@ public class ApplicationServerRelationAdditionService implements AddApplicationT
         if (!DefaultResourceTypeDefinition.APPLICATION.name()
                 .equals(applicationGroup.getResourceType().getName())) {
             throw new ValidationException("Resource group is not an application");
+        }
+
+        boolean available = listApplicationsUseCase.listAvailableApplications(command.getAppServerResourceId())
+                .stream().anyMatch(g -> g.getId().equals(applicationGroup.getId()));
+        if (!available) {
+            throw new ValidationException("Application is already assigned to an application server");
         }
 
         // Add the relation (consumed, not provided)

@@ -37,6 +37,14 @@ export class ResourceApplicationsService extends BaseService {
       .pipe(catchError(this.handleError));
   }
 
+  getAvailableApplications(resourceId: number): Observable<{ id: number; name: string }[]> {
+    return this.http
+      .get<{ id: number; name: string }[]>(`${this.getBaseUrl()}/resources/${resourceId}/applications/available`, {
+        headers: this.getHeaders(),
+      })
+      .pipe(catchError(this.handleError));
+  }
+
   addApplication(resourceId: number, applicationGroupId: number): Observable<void> {
     return this.http
       .post<void>(

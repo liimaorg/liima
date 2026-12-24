@@ -45,9 +45,16 @@ export class ResourceTemplatesListComponent implements OnDestroy {
 
   permissions = computed(() => {
     if (this.authService.restrictions().length > 0 && this.resource()) {
+      const canShowInstanceTemplates = this.authService.hasPermission(
+        RESOURCE_PERM,
+        'READ',
+        this.resource().type,
+        this.resource().resourceGroupId,
+      );
       return {
-        canShowInstanceTemplates: this.authService.hasPermission(RESOURCE_PERM, 'READ'),
-        canShowTypeTemplates: this.authService.hasPermission(RESOURCETYPE_PERM, 'READ'),
+        canShowInstanceTemplates,
+        canOpenInstanceTemplates: this.contextId() === 1 && canShowInstanceTemplates,
+        canShowTypeTemplates: this.authService.hasPermission(RESOURCETYPE_PERM, 'READ', this.resource().type),
         canAdd:
           (this.contextId() === 1 || this.contextId() === null) &&
           this.authService.hasPermission(
@@ -76,6 +83,7 @@ export class ResourceTemplatesListComponent implements OnDestroy {
     } else {
       return {
         canShowInstanceTemplates: false,
+        canOpenInstanceTemplates: false,
         canShowTypeTemplates: false,
         canAdd: false,
         canEdit: false,
@@ -98,7 +106,7 @@ export class ResourceTemplatesListComponent implements OnDestroy {
         result.push({
           title: 'Resource Instance Templates',
           entries: instanceTemplates,
-          canEdit: this.permissions().canEdit,
+          canEdit: this.permissions().canOpenInstanceTemplates,
           canDelete: this.permissions().canDelete,
         });
       }

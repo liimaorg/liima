@@ -10,7 +10,7 @@ import { TableComponent, TableColumnType } from '../../shared/table/table.compon
 })
 export class ServersListComponent {
   servers = input.required<Server[]>();
-  canReadAppServer = input.required<boolean>();
+  canReadAppServer = input.required<(server: Server) => boolean>();
   canReadResources = input.required<boolean>();
   linkToHostUrl = input.required<string | undefined>();
 
@@ -23,7 +23,7 @@ export class ServersListComponent {
         hostLinkUrl: linkToHostUrl ? linkToHostUrl.replace('{hostName}', server.host) : undefined,
         environment: server.environment,
         appServer: server.appServer,
-        appServerLinkUrl: this.canReadAppServer()
+        appServerLinkUrl: this.canReadAppServer()(server)
           ? '#/resource/edit?ctx=' +
             server.environmentId +
             '&id=' +

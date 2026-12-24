@@ -642,8 +642,15 @@ export class ResourceRelationsComponent extends BaseRelationsDirective {
   }
 
   private loadAllResourceTypes(): void {
-    this.resourceTypesService.getRootResourceTypes().subscribe({
-      next: (types) => this.resourceTypes.set(types),
+    forkJoin({
+      rootTypes: this.resourceTypesService.getRootResourceTypes(),
+      nodeType: this.isApplicationServer() ? this.resourceTypesService.getResourceTypeByName('NODE') : of(null),
+    }).subscribe({
+      next: ({ rootTypes, nodeType }) => {
+        const types =
+          nodeType && !rootTypes.some((type) => type.id === nodeType.id) ? [nodeType, ...rootTypes] : rootTypes;
+        this.resourceTypes.set(types);
+      },
       error: (err) => {
         console.error('Failed to load resource types:', err);
         this.toastService.error('Failed to load resource types.');

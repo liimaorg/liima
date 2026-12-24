@@ -9,6 +9,7 @@
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:ci": "playwright test --headed",
+    "test:container": "docker run --rm --network host --init --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$PWD:/work\" -w /work mcr.microsoft.com/playwright:v1.65.1-noble bash -lc \"npx --yes pnpm@11.8.0 install --frozen-lockfile && npx --yes pnpm@11.8.0 run test\"",
     "docker:build": "cd ./../ && mvn clean install -DskipTests && ./AMW_docker/build.sh && cd ./AMW_e2e",
     "docker:start": "docker compose -f ./../AMW_docker/docker-compose/docker-compose.yml up -d",
     "docker:stop": "docker compose -f ./../AMW_docker/docker-compose/docker-compose.yml down"
@@ -16,8 +17,8 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.6",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
     "wait-on": "^9.5.1"
   }
 }

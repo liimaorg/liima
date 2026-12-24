@@ -181,9 +181,16 @@ public class FunctionsUseCaseService implements
     }
 
     @Override
-    @HasPermission(permission = Permission.RESOURCETYPE_AMWFUNCTION, action = UPDATE)
     public int update(UpdateFunctionCommand updateFunctionCommand) throws IllegalStateException, NotFoundException, ValidationException {
         AmwFunctionEntity amwFunctionEntity = getFunction(updateFunctionCommand.getId());
+        if (amwFunctionEntity.getResource() == null && amwFunctionEntity.getResourceType() != null) {
+            permissionBoundary.checkPermissionAndFireException(Permission.RESOURCETYPE_AMWFUNCTION, null, UPDATE,
+                    null, amwFunctionEntity.getResourceType(), "missing Permission to save ResourceType functions");
+        } else {
+            permissionBoundary.checkPermissionAndFireException(Permission.RESOURCE_AMWFUNCTION, null, UPDATE,
+                    amwFunctionEntity.getResource().getResourceGroup(), amwFunctionEntity.getResource().getResourceType(),
+                    "missing Permission to save Resource functions");
+        }
         try {
             amwFunctionEntity.setImplementation(updateFunctionCommand.getContent());
             freemarkerValidator.validateFreemarkerSyntax(updateFunctionCommand.getContent());
@@ -205,9 +212,9 @@ public class FunctionsUseCaseService implements
             permissionBoundary.checkPermissionAndFireException(Permission.RESOURCETYPE_AMWFUNCTION, null, Action.DELETE,
                     null, functionToDelete.getResourceType(), "missing Permission to delete ResourceType functions");
         } else {
-            ResourceGroupEntity group = functionToDelete.getResource() != null ? functionToDelete.getResource().getResourceGroup() : null;
+            ResourceEntity resource = functionToDelete.getResource();
             permissionBoundary.checkPermissionAndFireException(Permission.RESOURCE_AMWFUNCTION, null, Action.DELETE,
-                    group, null,
+                    resource.getResourceGroup(), resource.getResourceType(),
                     "missing Permission to delete Resource functions");
         }
 

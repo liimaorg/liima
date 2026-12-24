@@ -2,6 +2,7 @@ export type Server = {
   host: string;
   appServer: string;
   appServerId: number;
+  appServerResourceGroupId: number | null;
   appServerRelease: string;
   runtime: string;
   node: string;

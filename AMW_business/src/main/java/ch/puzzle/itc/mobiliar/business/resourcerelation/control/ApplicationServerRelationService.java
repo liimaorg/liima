@@ -21,7 +21,11 @@
 package ch.puzzle.itc.mobiliar.business.resourcerelation.control;
 
 import ch.puzzle.itc.mobiliar.business.resourcegroup.boundary.ResourceLocator;
+import ch.puzzle.itc.mobiliar.business.resourcegroup.control.ResourceGroupPersistenceService;
 import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceEntity;
+import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceGroupEntity;
+import ch.puzzle.itc.mobiliar.business.resourcerelation.boundary.RelationEditor;
+import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.Application;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.boundary.ListApplicationsForAppServerUseCase;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.ConsumedResourceRelationEntity;
 import ch.puzzle.itc.mobiliar.business.security.entity.Action;
@@ -36,6 +40,7 @@ import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -44,6 +49,12 @@ public class ApplicationServerRelationService implements ListApplicationsForAppS
 
     @Inject
     ResourceLocator resourceLocator;
+
+    @Inject
+    ResourceGroupPersistenceService resourceGroupPersistenceService;
+
+    @Inject
+    RelationEditor relationEditor;
 
     @Override
     @HasPermission(permission = Permission.RESOURCE, action = Action.READ)
@@ -79,6 +90,33 @@ public class ApplicationServerRelationService implements ListApplicationsForAppS
         }
 
         return uniqueApplications;
+    }
+
+    @Override
+    @HasPermission(permission = Permission.RESOURCE, action = Action.READ)
+    public List<ResourceGroupEntity> listAvailableApplications(@NotNull Integer resourceId)
+            throws ResourceNotFoundException, ValidationException {
+
+        ResourceEntity resource = resourceLocator.getResourceWithGroupAndRelatedResources(resourceId);
+        if (resource == null) throw new ResourceNotFoundException("Resource with ID " + resourceId + " not found");
+        if (!resource.getResourceType().isApplicationServerResourceType()) throw new ValidationException("Resource is not an application server");
+
+        Map<Integer, ResourceGroupEntity> available = new LinkedHashMap<>();
+        for (Application application : resourceGroupPersistenceService.getAllApplicationsNotBelongingToAServer()) {
+            ResourceGroupEntity group = application.getEntity().getResourceGroup();
+            available.putIfAbsent(group.getId(), group);
+        }
+
+        java.util.Set<Integer> alreadyDefined = new java.util.HashSet<>();
+        for (ConsumedResourceRelationEntity relation : resource.getConsumedMasterRelations()) {
+            alreadyDefined.add(relation.getSlaveResource().getResourceGroup().getId());
+        }
+        for (ResourceGroupEntity group : relationEditor.getApplicationsFromOtherResourcesInGroup(resource)) {
+            if (!alreadyDefined.contains(group.getId())) {
+                available.putIfAbsent(group.getId(), group);
+            }
+        }
+        return new ArrayList<>(available.values());
     }
 
     private ConsumedResourceRelationEntity findBestMatchingRelation(

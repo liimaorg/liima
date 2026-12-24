@@ -88,6 +88,7 @@ class ServerViewPersistenceTest {
             assertEquals(1, servers.size());
             ServerTuple server = servers.get(0);
             assertEquals(appServer.getId(), server.getAppServerId());
+            assertEquals(appServer.getResourceGroup().getId(), server.getAppServerResourceGroupId());
             assertEquals(node.getId(), server.getNodeId());
             assertEquals(relation.getId(), server.getNodeRelationId());
             assertEquals(environment.getId(), server.getEnvironmentId());

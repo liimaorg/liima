@@ -1,8 +1,11 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ResourceTemplate } from 'src/app/resources/models/resource-template';
+import { CodeEditorComponent } from 'src/app/shared/codemirror/code-editor.component';
 import { ResourceTemplateEditComponent } from './resource-template-edit.component';
 
 describe('ResourceTemplateEditComponent', () => {
@@ -23,7 +26,7 @@ describe('ResourceTemplateEditComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ResourceTemplateEditComponent],
-      providers: [NgbActiveModal, provideHttpClient(withInterceptorsFromDi())],
+      providers: [NgbActiveModal, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ResourceTemplateEditComponent);
@@ -35,6 +38,25 @@ describe('ResourceTemplateEditComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should disable template fields without update permission and enable them with it', async () => {
+    componentRef.setInput('canAddOrEdit', false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const codeEditor = fixture.debugElement.query(By.directive(CodeEditorComponent)).componentInstance;
+    expect((fixture.nativeElement.querySelector('#name') as HTMLInputElement).disabled).toBe(true);
+    expect((fixture.nativeElement.querySelector('#targetPath') as HTMLInputElement).disabled).toBe(true);
+    expect(codeEditor.disabled).toBe(true);
+
+    componentRef.setInput('canAddOrEdit', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect((fixture.nativeElement.querySelector('#name') as HTMLInputElement).disabled).toBe(false);
+    expect((fixture.nativeElement.querySelector('#targetPath') as HTMLInputElement).disabled).toBe(false);
+    expect(codeEditor.disabled).toBe(false);
   });
 
   describe('isValidTargetPath', () => {

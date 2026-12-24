@@ -22,6 +22,7 @@ import { CopyFromResourceDialogComponent } from './copy-from-resource-dialog/cop
 import { ResourceApplicationsComponent } from './resource-applications/resource-applications.component';
 import { ResourceRelationsComponent } from './resource-relations/resource-relations.component';
 import { ResourcePropertiesService } from '../services/resource-properties.service';
+import { EnvironmentService } from '../../deployment/environment.service';
 
 @Component({
   selector: 'app-resource-edit',
@@ -55,6 +56,7 @@ export class ResourceEditComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private modalService = inject(NgbModal);
+  private environmentService = inject(EnvironmentService);
 
   id = toSignal(this.route.queryParamMap.pipe(map((params) => Number(params.get('id')))), { initialValue: 0 });
   contextId = toSignal(this.route.queryParamMap.pipe(map((params) => Number(params.get('ctx')))), { initialValue: 1 });
@@ -64,6 +66,23 @@ export class ResourceEditComponent {
   );
   resource: Signal<Resource | null> = this.resourceService.resource;
   releases: Signal<Release[]> = this.resourceService.releasesForResourceGroup;
+
+  private testGenerationScope = computed(() => {
+    const resource = this.resource();
+    if (resource?.type === RESOURCE_TYPE.APPLICATION_SERVER) {
+      return { resourceTypeName: resource.type, resourceGroupId: resource.resourceGroupId };
+    }
+    if (resource?.applicationServerResourceGroupId != null) {
+      return {
+        resourceTypeName: RESOURCE_TYPE.APPLICATION_SERVER,
+        resourceGroupId: resource.applicationServerResourceGroupId,
+      };
+    }
+    return null;
+  });
+  private contextName = computed(
+    () => this.environmentService.contexts().find((context) => context.id === this.contextId())?.name,
+  );
 
   isLoading = computed(
     () => this.resourceService.isLoadingResource() || this.resourcePropertiesService.isLoadingResourceProperties(),
@@ -94,9 +113,20 @@ export class ResourceEditComponent {
     if (this.authService.restrictions().length > 0) {
       const resourceTypeName = this.resource()?.type ?? undefined;
       const resourceGroupId = this.resource()?.resourceGroupId ?? undefined;
+      const testGenerationScope = this.testGenerationScope();
+      const contextName = this.contextName();
       return {
         canEditResource: this.authService.hasPermission('RESOURCE', 'READ'),
-        canTestGenerate: this.authService.hasPermission('RESOURCE_TEST_GENERATION', 'READ'),
+        canTestGenerate:
+          !!testGenerationScope &&
+          !!contextName &&
+          this.authService.hasPermission(
+            'RESOURCE_TEST_GENERATION',
+            'READ',
+            testGenerationScope.resourceTypeName,
+            testGenerationScope.resourceGroupId,
+            contextName,
+          ),
         canTagCurrentState: this.authService.hasPermission('RESOURCE', 'UPDATE', resourceTypeName, resourceGroupId),
         canCopyFromResource: this.authService.hasPermission(
           'RESOURCE_RELEASE_COPY_FROM_RESOURCE',

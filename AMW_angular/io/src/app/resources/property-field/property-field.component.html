@@ -10,7 +10,7 @@
   </label>
   <div class="justify-content-end gap-1 align-items-center">
     @if (isEditable()) {
-      @if (canEdit()) {
+      @if (canEdit() && canEditDescriptor()) {
         <app-button
           title="Edit"
           [size]="'sm'"
@@ -66,7 +66,7 @@
       [disabled]="isDisabled()"
     ></textarea>
   }
-  @if (canReset() && (!property().encrypted || canDecrypt())) {
+  @if (canEdit() && canReset() && (!property().encrypted || canDecrypt())) {
     <button
       type="button"
       [id]="resetId()"

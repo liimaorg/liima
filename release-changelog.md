@@ -1,8 +1,34 @@
 # Unreleased
-* Add database constraints against duplicate resource relations.
-* **Breaking change:** Remove `POST /resources/relations/merge-duplicates`, its migration service, and dedicated tests.
-* **Cleanup required before upgrading:** Back up the database, pause all writers, and run the duplicate-relation cleanup on an earlier release that still provides the endpoint. Verify `groupCount=0` in a final dry run, then upgrade and apply the uniqueness constraints before resuming writers. See the [cleanup instructions](AMW_db_scripts/rel_cleanup/README.md).
-* Angular: fix the Save button in the property descriptor dialog doing nothing for descriptors without a matching property type, and keep the custom validation when selecting the Custom property type. The property type of a descriptor is now persisted by the REST API: `propertyTypeEntity` in the property descriptor DTO is replaced by `propertyTypeId` (null for custom) and `propertyTypeName`.
+  * **Breaking change:** Remove `POST /resources/relations/merge-duplicates`, its migration service, and dedicated tests.
+  * **Cleanup required before upgrading:** Back up the database, pause all writers, and run the duplicate-relation cleanup on an earlier release that still provides the endpoint. Verify `groupCount=0` in a final dry run, then upgrade and apply the uniqueness constraints before resuming writers. See the [cleanup instructions](AMW_db_scripts/rel_cleanup/README.md).
+  
+# v1.18.17
+* Permissions:
+  * Fix saving resource functions requiring resource type function permission; check update permission against the function's owning resource group and type [#1091](https://github.com/liimaorg/liima/pull/1091).
+  * Restore editing related-resource and resource-type relation property values for authorized users while keeping descriptor editing disabled [#1091](https://github.com/liimaorg/liima/pull/1091).
+  * Show the Test Generation action only with test-generation read permission for the application server's resource group, type, and selected context, matching JSF [#1091](https://github.com/liimaorg/liima/pull/1091).
+  * Make resource and resource type function editors read-only for view-only users, including revision comparisons [#1091](https://github.com/liimaorg/liima/pull/1091).
+  * Grant the built-in `viewer` role read-only access to resource type functions.
+  * Align function and release permissions with the JSF pages: functions can only be edited in the global context, the new function dialog requires create permission, and creating a release requires the copy-from-resource permissions [#1091](https://github.com/liimaorg/liima/pull/1091).
+  * Fix backend permission checks for templates: resource type templates are checked against `RESOURCETYPE_TEMPLATE` when saved from the JSF screen, new relation templates require `CREATE` instead of `UPDATE`, and template REST endpoints and relation template lookups require `READ` permission (403 or filtered result otherwise).
+* Angular:
+  * Refresh permissions after creating resources, applications, or application servers so automatically assigned admin access works without a browser reload [#1091](https://github.com/liimaorg/liima/pull/1091).
+  * Include the NODE resource type when adding a relation to an application server, matching JSF [#1091](https://github.com/liimaorg/liima/pull/1091).
+  * Only offer applications not yet assigned to an application server in the "Add Application" dialog and reject adding an already assigned application, matching JSF [#1091](https://github.com/liimaorg/liima/pull/1091).
+  * Keep the "Add Application" button visible after opening the add dialog so multiple applications can be added without reloading [#1091](https://github.com/liimaorg/liima/pull/1091).
+  * Keep Save/Cancel buttons of property panels outside the scroll area and always visible (disabled without changes) to avoid layout shifts [#1091](https://github.com/liimaorg/liima/pull/1091).
+  * Mask encrypted property values in the config overview while retaining environment and origin details [#1091](https://github.com/liimaorg/liima/pull/1091).
+  * Encrypt existing property values when a property descriptor is changed to encrypted [#1090](https://github.com/liimaorg/liima/pull/1090).
+  * Show AppServer links on the servers page when the user has READ permission for that AppServer group and context [#1091](https://github.com/liimaorg/liima/pull/1091).
+  * Fix the Save button in the property descriptor dialog for descriptors without a matching property type, preserve custom validation when selecting the Custom property type, and persist the descriptor property type through the REST API [#1090](https://github.com/liimaorg/liima/pull/1090).
+  * Disable resource property fields when the user lacks update permission [#1091](https://github.com/liimaorg/liima/pull/1091).
+  * Show template view/edit links in the global context for users with scoped read permission, while keeping updates restricted to update permission [#1091](https://github.com/liimaorg/liima/pull/1091).
+* Templates:
+  * Prevent updating another relation's template through a relation-template endpoint; relation-template creation now ignores submitted template IDs.
+  * Require scoped template read permission for template revision lists and contents, including resource and resource type relation templates.
+* Resource relations:
+  * Add database constraints against duplicate resource relations.
+* Dependencies: update npm production dependencies [#1089](https://github.com/liimaorg/liima/pull/1089).
 
 # v1.18.16
 * Angular: keep deployment order stable when reapplying the latest deployment job filter [#1085](https://github.com/liimaorg/liima/pull/1085)

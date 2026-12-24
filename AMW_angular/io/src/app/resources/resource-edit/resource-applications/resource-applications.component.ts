@@ -10,7 +10,6 @@ import { Resource } from '../../models/resource';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ModalHeaderComponent } from '../../../shared/modal-header/modal-header.component';
 import { ToastService } from '../../../shared/elements/toast/toast.service';
-import { ResourceService } from '../../services/resource.service';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { IconComponent } from '../../../shared/icon/icon.component';
@@ -35,7 +34,6 @@ export class ResourceApplicationsComponent {
   private authService = inject(AuthService);
   private modalService = inject(NgbModal);
   private toastService = inject(ToastService);
-  private resourceService = inject(ResourceService);
 
   resource = input.required<Resource>();
   contextId = input.required<number>();
@@ -68,7 +66,7 @@ export class ResourceApplicationsComponent {
   isLoading = this.resourceApplicationsService.isLoading;
   error = signal<string | null>(null);
   applicationToRemove = signal<ApplicationRelation | null>(null);
-  availableApplications = signal<Resource[]>([]);
+  availableApplications = signal<{ id: number; name: string }[]>([]);
   selectedApplicationGroupId = signal<number | null>(null);
 
   @ViewChild('removeApplicationConfirmation') removeApplicationConfirmation!: TemplateRef<void>;
@@ -116,13 +114,8 @@ export class ResourceApplicationsComponent {
   }
 
   private loadAvailableApplications(): void {
-    this.resourceService.getGroupsForTypeName('APPLICATION').subscribe({
-      next: (apps) => {
-        // Filter out already added applications
-        const currentAppIds = new Set((this.applications() ?? []).map((a) => a.slaveId));
-        const available = apps.filter((app) => !currentAppIds.has(app.id));
-        this.availableApplications.set(available);
-      },
+    this.resourceApplicationsService.getAvailableApplications(this.resource().id).subscribe({
+      next: (apps) => this.availableApplications.set(apps),
       error: (err) => {
         console.error('Failed to load available applications:', err);
         this.toastService.error('Failed to load available applications.');

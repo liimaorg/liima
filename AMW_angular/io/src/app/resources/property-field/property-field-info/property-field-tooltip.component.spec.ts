@@ -135,6 +135,29 @@ describe('PropertyFieldTooltipComponent', () => {
 
       expect(component.dataTable()).toEqual([]);
     });
+
+    it('should mask overwrite values for encrypted properties', () => {
+      fixture.componentRef.setInput('property', {
+        ...mockProperty,
+        encrypted: true,
+        overwriteInfos: [{ env: 'DEV', origin: 'RELATION', val: 'encryptedValue' }],
+      });
+      fixture.componentRef.setInput('isInfo', false);
+      fixture.detectChanges();
+
+      expect(component.dataTable()).toEqual([{ col1: 'DEV', col2: 'RELATION', col3: '********' }]);
+    });
+
+    it('should show overwrite values for non-encrypted properties', () => {
+      fixture.componentRef.setInput('property', {
+        ...mockProperty,
+        overwriteInfos: [{ env: 'DEV', origin: 'RELATION', val: 'plainValue' }],
+      });
+      fixture.componentRef.setInput('isInfo', false);
+      fixture.detectChanges();
+
+      expect(component.dataTable()).toEqual([{ col1: 'DEV', col2: 'RELATION', col3: 'plainValue' }]);
+    });
   });
 
   describe('helper methods', () => {

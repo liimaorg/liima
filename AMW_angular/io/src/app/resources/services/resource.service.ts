@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of, startWith, Subject } from 'rxjs';
-import { catchError, finalize, map, shareReplay, switchMap } from 'rxjs/operators';
+import { catchError, finalize, map, shareReplay, switchMap, tap } from 'rxjs/operators';
 import { Resource } from '../models/resource';
 import { Release } from '../models/release';
 import { Relation } from '../models/relation';
@@ -10,6 +10,7 @@ import { AppWithVersion } from '../../deployment/app-with-version';
 import { BaseService } from '../../base/base.service';
 import { ResourceType } from '../models/resource-type';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { AuthService } from '../../auth/auth.service';
 
 interface Named {
   name: string;
@@ -18,6 +19,7 @@ interface Named {
 @Injectable({ providedIn: 'root' })
 export class ResourceService extends BaseService {
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
   private loadingResource = signal(false);
   private resourceRequestId = 0;
 
@@ -111,7 +113,10 @@ export class ResourceService extends BaseService {
       .post<Resource>(`${this.getBaseUrl()}/resources`, resource, {
         headers: this.getHeaders(),
       })
-      .pipe(catchError(this.handleError));
+      .pipe(
+        tap(() => this.authService.refreshData()),
+        catchError(this.handleError),
+      );
   }
 
   getGroupsForType(resourceType: ResourceType): Observable<Resource[]> {

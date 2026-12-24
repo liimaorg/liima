@@ -99,7 +99,8 @@
               >
                 <app-properties-list
                   [properties]="properties()"
-                  [canEdit]="false"
+                  [canEdit]="permissions().canUpdateProperty"
+                  [canEditDescriptor]="false"
                   [canDecrypt]="permissions().canDecryptProperties"
                   [canDelete]="false"
                   [isLoading]="isLoadingProperties()"

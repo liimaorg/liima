@@ -43,6 +43,7 @@ public class CustomFilter {
     private String deploymentTableColumnName;
 
     @Getter
+    @Default
     private boolean isNullableFilter = false;
 
     @Setter

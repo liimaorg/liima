@@ -39,7 +39,7 @@ test.describe.serial("Resource Edit Page - Properties", () => {
     await propertyInput.fill("whatever" + Math.random());
     await page.keyboard.press("Tab");
 
-    const saveButton = page.getByTestId("button-save");
+    const saveButton = page.locator("app-resource-properties").getByTestId("button-save");
     await expect(saveButton).toBeVisible();
     await expect(saveButton).toBeEnabled();
     await saveButton.click();
@@ -62,7 +62,7 @@ test.describe.serial("Resource Edit Page - Properties", () => {
 
     await expect(propertyInput).toHaveValue(originalValue);
 
-    const saveButton = page.getByRole("button", { name: "Save" });
+    const saveButton = page.locator("app-resource-properties").getByTestId("button-save");
     await expect(saveButton).toBeVisible();
     await expect(saveButton).toBeEnabled();
     await saveButton.click();
@@ -77,7 +77,7 @@ test.describe.serial("Resource Edit Page - Properties", () => {
     await propertyInput.fill("temporary-value");
     await page.keyboard.press("Tab");
 
-    const cancelButton = page.getByRole("button", { name: "Cancel" });
+    const cancelButton = page.locator("app-resource-properties").getByRole("button", { name: "Cancel" });
     await expect(cancelButton).toBeVisible();
     await cancelButton.click();
 
@@ -94,8 +94,8 @@ test.describe.serial("Resource Edit Page - Properties", () => {
   test("should disable save button when no changes", async ({ page }) => {
     await page.getByRole("button", { name: "D (TEST)" }).click();
 
-    // Save button should not be visible when no changes
-    await expect(page.getByTestId("button-save")).not.toBeVisible();
+    // Save button should be disabled when no changes
+    await expect(page.locator("app-resource-properties").getByTestId("button-save")).toBeDisabled();
   });
 });
 
@@ -135,7 +135,7 @@ test.describe("Resource Edit Page - Validation", () => {
     await propertyInput.fill("");
     await page.keyboard.press("Tab");
 
-    const saveButton = page.getByRole("button", { name: "Save" });
+    const saveButton = page.locator("app-resource-properties").getByTestId("button-save");
     await expect(saveButton).toBeVisible(); // Wait for button to appear
     await expect(saveButton).toBeEnabled();
     await expect(page.getByText("This field is required")).toBeVisible();

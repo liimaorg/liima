@@ -306,7 +306,7 @@ public class PermissionBoundary implements Serializable {
         // context is always global
         if (resourceEntityId != null) {
             ResourceEntity resource = resourceRepository.find(resourceEntityId);
-            return permissionService.hasPermission(Permission.RESOURCE_AMWFUNCTION, null, action, resource.getResourceGroup(), null);
+            return permissionService.hasPermission(Permission.RESOURCE_AMWFUNCTION, null, action, resource.getResourceGroup(), resource.getResourceType());
         }
         ResourceTypeEntity type = resourceTypeRepository.find(resourceTypeEntityId);
         return permissionService.hasPermission(Permission.RESOURCETYPE_AMWFUNCTION, null, action, null, type);
@@ -319,7 +319,7 @@ public class PermissionBoundary implements Serializable {
             return permissionService.hasPermission(Permission.RESOURCE_TEMPLATE, null, action, resource.getResourceGroup(), null);
         }
         ResourceTypeEntity type = resourceTypeRepository.find(resourceTypeEntityId);
-        return permissionService.hasPermission(Permission.RESOURCE_TEMPLATE, null, action, null, type);
+        return permissionService.hasPermission(Permission.RESOURCETYPE_TEMPLATE, null, action, null, type);
     }
 
     public boolean canCreateResourceInstance(DefaultResourceTypeDefinition type) {
