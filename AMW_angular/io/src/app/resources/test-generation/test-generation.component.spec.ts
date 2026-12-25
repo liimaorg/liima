@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { Resource } from '../models/resource';
 import { ResourceService } from '../services/resource.service';
 import { TestGenerationService } from '../services/test-generation.service';
@@ -14,7 +14,7 @@ import { TestGenerationComponent } from './test-generation.component';
 
 describe('TestGenerationComponent', () => {
   let fixture: ComponentFixture<TestGenerationComponent>;
-  let resourceSignal: ReturnType<typeof signal<Resource | null>>;
+  let resourceSignal: Subject<Resource>;
   let releasesSignal: ReturnType<typeof signal<GlobalRelease[]>>;
   let generateTest: ReturnType<typeof vi.fn>;
   let getReleasesForResource: ReturnType<typeof vi.fn>;
@@ -22,7 +22,7 @@ describe('TestGenerationComponent', () => {
 
   beforeEach(async () => {
     queryParamMap.next(convertToParamMap({ id: '42', ctx: '1' }));
-    resourceSignal = signal<Resource | null>(null);
+    resourceSignal = new Subject<Resource>();
     releasesSignal = signal<GlobalRelease[]>([
       {
         id: 1,
@@ -65,8 +65,7 @@ describe('TestGenerationComponent', () => {
         {
           provide: ResourceService,
           useValue: {
-            resource: resourceSignal,
-            setIdForResource: vi.fn(),
+            getResource: vi.fn(() => resourceSignal),
             getReleasesForResource,
           },
         },
@@ -88,24 +87,24 @@ describe('TestGenerationComponent', () => {
   it('should include the resource name in the page title', () => {
     expect(TestBed.inject(Title).getTitle()).toBe('Test Generation - Liima');
 
-    resourceSignal.set({ id: 42, name: 'Orders' } as Resource);
+    resourceSignal.next({ id: 42, name: 'Orders' } as Resource);
     fixture.detectChanges();
 
     expect(TestBed.inject(Title).getTitle()).toBe('Test Generation for Orders - Liima');
 
     queryParamMap.next(convertToParamMap({ id: '43', ctx: '1' }));
     fixture.detectChanges();
-    expect(TestBed.inject(Title).getTitle()).toBe('Test Generation for Orders - Liima');
+    expect(TestBed.inject(Title).getTitle()).toBe('Test Generation - Liima');
 
-    resourceSignal.set({ id: 43, name: 'Invoices' } as Resource);
+    resourceSignal.next({ id: 43, name: 'Invoices' } as Resource);
     fixture.detectChanges();
     expect(TestBed.inject(Title).getTitle()).toBe('Test Generation for Invoices - Liima');
   });
 
   it('loads the resource only when its route id changes, not when loading state is read', () => {
     const component = fixture.componentInstance;
-    const setIdForResource = vi.mocked(TestBed.inject(ResourceService).setIdForResource);
-    expect(setIdForResource).toHaveBeenCalledExactlyOnceWith(42);
+    const getResource = vi.mocked(TestBed.inject(ResourceService).getResource);
+    expect(getResource).toHaveBeenCalledExactlyOnceWith(42, expect.anything());
 
     expect(component.isLoading()).toBe(false);
     component.generating.set(true);
@@ -113,28 +112,28 @@ describe('TestGenerationComponent', () => {
     component.generating.set(false);
     expect(component.isLoading()).toBe(false);
     fixture.detectChanges();
-    expect(setIdForResource).toHaveBeenCalledTimes(1);
+    expect(getResource).toHaveBeenCalledTimes(1);
 
     queryParamMap.next(convertToParamMap({ id: '43', ctx: '1' }));
     fixture.detectChanges();
-    expect(setIdForResource).toHaveBeenCalledTimes(2);
-    expect(setIdForResource).toHaveBeenLastCalledWith(43);
+    expect(getResource).toHaveBeenCalledTimes(2);
+    expect(getResource).toHaveBeenLastCalledWith(43, expect.anything());
   });
 
   it('stops loading after generation fails without reloading the resource', () => {
     const component = fixture.componentInstance;
     generateTest.mockReturnValue(throwError(() => 'No runtime found for the given applicationserver!'));
-    resourceSignal.set({ id: 42, name: 'testNoRuntime', release: 'RL-25.10' } as Resource);
+    resourceSignal.next({ id: 42, name: 'testNoRuntime', release: 'RL-25.10' } as Resource);
     fixture.detectChanges();
 
     expect(component.isLoading()).toBe(false);
     expect(component.errorMessage()).toBe('No runtime found for the given applicationserver!');
-    expect(TestBed.inject(ResourceService).setIdForResource).toHaveBeenCalledExactlyOnceWith(42);
+    expect(TestBed.inject(ResourceService).getResource).toHaveBeenCalledExactlyOnceWith(42, expect.anything());
   });
 
   it('generates and compares using selected global releases', () => {
     const component = fixture.componentInstance;
-    resourceSignal.set({ id: 42, name: 'Orders', release: 'RL-25.10' } as Resource);
+    resourceSignal.next({ id: 42, name: 'Orders', release: 'RL-25.10' } as Resource);
     fixture.detectChanges();
     expect(component.releaseName()).toBe('RL-25.10');
     expect(component.releases().map((release) => release.name)).toEqual(['RL-25.10', 'RL-26.01', 'RL-27.01']);
@@ -160,7 +159,7 @@ describe('TestGenerationComponent', () => {
       ...releases,
       { ...releases[1], id: 4, name: 'Same date', installationInProductionAt: 2000 },
     ]);
-    resourceSignal.set({ id: 42, name: 'Orders', release: 'RL-26.01' } as Resource);
+    resourceSignal.next({ id: 42, name: 'Orders', release: 'RL-26.01' } as Resource);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.releases().map((release) => release.name)).toEqual([
@@ -174,7 +173,7 @@ describe('TestGenerationComponent', () => {
     getReleasesForResource.mockReturnValue(
       of<Release[]>([{ id: 84, name: 'RL-26.01', installationInProductionAt: 2000 }]),
     );
-    resourceSignal.set({ id: 42, name: 'Orders', release: 'RL-27.01', applicationServerId: 84 } as Resource);
+    resourceSignal.next({ id: 42, name: 'Orders', release: 'RL-27.01', applicationServerId: 84 } as Resource);
     fixture.detectChanges();
 
     expect(getReleasesForResource).toHaveBeenCalledWith(84);
@@ -183,7 +182,7 @@ describe('TestGenerationComponent', () => {
 
   it('reports app server release loading failures instead of showing unrestricted releases', () => {
     getReleasesForResource.mockReturnValue(throwError(() => new Error('Failed')));
-    resourceSignal.set({ id: 42, name: 'Orders', release: 'RL-25.10' } as Resource);
+    resourceSignal.next({ id: 42, name: 'Orders', release: 'RL-25.10' } as Resource);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.releases()).toEqual([]);

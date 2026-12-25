@@ -3,7 +3,7 @@ import { ResourcesPageComponent } from './resources-page.component';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { signal } from '@angular/core';
 import { ResourceType } from './models/resource-type';
 import { ResourceTypesService } from './services/resource-types.service';
@@ -15,12 +15,12 @@ describe('ResourcesPageComponent', () => {
 
   const queryParamMap = new BehaviorSubject(convertToParamMap({}));
   const rootResourceTypes = signal<ResourceType[]>([]);
-  const setTypeForResourceGroupList = vi.fn();
+  const getGroupsForType = vi.fn(() => of([]));
 
   beforeEach(async () => {
     queryParamMap.next(convertToParamMap({}));
     rootResourceTypes.set([]);
-    setTypeForResourceGroupList.mockClear();
+    getGroupsForType.mockClear();
     await TestBed.configureTestingModule({
       imports: [ResourcesPageComponent],
       providers: [
@@ -42,7 +42,7 @@ describe('ResourcesPageComponent', () => {
         },
         {
           provide: ResourceService,
-          useValue: { resourceGroupListForType: signal([]), setTypeForResourceGroupList },
+          useValue: { getGroupsForType },
         },
       ],
     }).compileComponents();
@@ -87,7 +87,7 @@ describe('ResourcesPageComponent', () => {
       await vi.runAllTimersAsync();
       expect(component.selectedResourceType()).toBe(typeId === parent.id ? parent : child);
       expect(component.isExpanded(parent)).toBe(typeId === child.id);
-      setTypeForResourceGroupList.mockClear();
+      getGroupsForType.mockClear();
 
       component.toggleChildrenAndOrLoadResourcesList(parent);
       fixture.detectChanges();
@@ -95,7 +95,7 @@ describe('ResourcesPageComponent', () => {
 
       expect(component.selectedResourceType()).toBe(parent);
       expect(component.isExpanded(parent)).toBe(typeId === parent.id);
-      expect(setTypeForResourceGroupList).toHaveBeenCalledExactlyOnceWith(parent);
+      expect(getGroupsForType).toHaveBeenCalledExactlyOnceWith(parent);
 
       component.toggleChildrenAndOrLoadResourcesList(parent);
       fixture.detectChanges();
@@ -134,6 +134,6 @@ describe('ResourcesPageComponent', () => {
     expect(component.selectedResourceType()).toBe(parent);
     expect(component.isExpanded(parent)).toBe(false);
     expect(Number(queryParamMap.value.get('selectedResourceTypeId'))).toBe(parent.id);
-    expect(setTypeForResourceGroupList).toHaveBeenCalledExactlyOnceWith(parent);
+    expect(getGroupsForType).toHaveBeenCalledExactlyOnceWith(parent);
   });
 });

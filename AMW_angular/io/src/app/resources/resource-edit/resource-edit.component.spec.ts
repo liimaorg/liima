@@ -7,6 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 import { signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ResourceService } from '../services/resource.service';
+import { ResourceEditorState } from '../services/resource-editor-state.service';
 import { Resource } from '../models/resource';
 import { AuthService } from '../../auth/auth.service';
 import { Action, Restriction } from '../../auth/restriction';
@@ -60,17 +61,19 @@ describe('ResourceEditComponent', () => {
         provideHttpClientTesting(),
         { provide: ActivatedRoute, useValue: { queryParamMap, snapshot: { queryParamMap: queryParamMap.value } } },
         {
-          provide: ResourceService,
+          provide: ResourceEditorState,
           useValue: {
             resource: resourceSignal,
-            releasesForResourceGroup: signal([]),
-            isLoadingResource: signal(false),
-            setIdForResource: vi.fn(),
-            getResource: vi.fn(),
+            releases: signal([]),
+            isLoading: signal(false),
+            notFound: signal(false),
+            load: vi.fn(),
           },
         },
+        { provide: ResourceService, useValue: { getResource: vi.fn() } },
       ],
     });
+    TestBed.overrideComponent(ResourceEditComponent, { set: { providers: [] } });
     await TestBed.compileComponents();
 
     restrictions = signal<Restriction[]>([]);

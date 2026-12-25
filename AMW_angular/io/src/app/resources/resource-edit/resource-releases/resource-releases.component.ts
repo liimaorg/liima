@@ -7,6 +7,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { ButtonComponent } from '../../../shared/button/button.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ResourceService } from '../../services/resource.service';
+import { ResourceEditorState } from '../../services/resource-editor-state.service';
 import { Resource } from '../../models/resource';
 import { FormsModule } from '@angular/forms';
 import { ModalHeaderComponent } from '../../../shared/modal-header/modal-header.component';
@@ -30,6 +31,7 @@ export class ResourceReleasesComponent {
   private authService = inject(AuthService);
   private modalService = inject(NgbModal);
   private resourceService = inject(ResourceService);
+  private editorState = inject(ResourceEditorState);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private toastService = inject(ToastService);
@@ -157,7 +159,7 @@ export class ResourceReleasesComponent {
         next: () => {
           this.isCreatingRelease.set(false);
           this.selectedReleaseId.set(null);
-          this.resourceService.setIdForResource(this.id());
+          this.editorState.load(this.id());
         },
         error: (error) => {
           console.error('Failed to create release:', error);
@@ -210,7 +212,7 @@ export class ResourceReleasesComponent {
         this.selectedReleaseId.set(null);
         this.releaseIdToChange.set(null);
         // Reload the resource and releases data to reflect the change
-        this.resourceService.setIdForResource(resourceId);
+        this.editorState.load(resourceId);
         // Navigate to the changed resource (stays on the same resource, now in new release)
         void this.router.navigate([], {
           relativeTo: this.route,
@@ -264,7 +266,7 @@ export class ResourceReleasesComponent {
           }
         } else {
           // Reload the releases list to remove the deleted release from the UI
-          this.resourceService.setIdForResource(this.id());
+          this.editorState.load(this.id());
         }
       },
       error: (error) => {

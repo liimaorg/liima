@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ResourceTemplate } from '../models/resource-template';
-import { catchError, shareReplay, switchMap } from 'rxjs/operators';
+import { catchError, switchMap } from 'rxjs/operators';
 import { Observable, Subject } from 'rxjs';
 import { BaseService } from '../../base/base.service';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -15,12 +15,10 @@ export class ResourceTemplatesService extends BaseService {
 
   private templateById$: Observable<ResourceTemplate[]> = this.templates$.pipe(
     switchMap((id: number) => this.getResourceTemplates(id)),
-    shareReplay(1),
   );
 
   private templateByTypeId$: Observable<ResourceTemplate[]> = this.templatesForType$.pipe(
     switchMap((id: number) => this.getResourceTypeTemplates(id)),
-    shareReplay(1),
   );
 
   resourceTemplates = toSignal(this.templateById$, { initialValue: [] });

@@ -12,6 +12,7 @@ import { ResourceTagsComponent } from './resource-edit/resource-tags/resource-ta
 import { ResourceTypeTemplatesListComponent } from './resource-type-edit/resource-type-templates/resource-type-templates-list.component';
 import { ResourceTypeFunctionsListComponent } from './resource-type-edit/resource-type-functions/resource-type-functions-list.component';
 import { getResourcePropertyPermissions } from './resource-edit/resource-property-permissions';
+import { ResourceEditorState } from './services/resource-editor-state.service';
 
 // Restrictions mirror the roles of the Liima container (see liquibase base data / permission merge changesets).
 function restriction(
@@ -93,7 +94,12 @@ describe('Edit resource / resource type permissions per Liima role', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        ResourceEditorState,
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+        provideRouter([]),
+      ],
     });
     auth = TestBed.inject(AuthService);
   });

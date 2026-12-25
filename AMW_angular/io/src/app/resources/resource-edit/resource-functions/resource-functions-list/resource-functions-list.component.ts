@@ -19,6 +19,7 @@ const RESOURCETYPE_PERM = 'RESOURCETYPE_AMWFUNCTION';
 
 @Component({
   selector: 'app-resource-functions-list',
+  providers: [ResourceFunctionsService],
   standalone: true,
   imports: [LoadingIndicatorComponent, TileComponent, TileListComponent],
   templateUrl: './resource-functions-list.component.html',

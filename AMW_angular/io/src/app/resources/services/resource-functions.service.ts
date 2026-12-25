@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ResourceFunction } from '../models/resource-function';
-import { catchError, shareReplay, switchMap } from 'rxjs/operators';
+import { catchError, switchMap } from 'rxjs/operators';
 import { Observable, Subject } from 'rxjs';
 
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -18,12 +18,10 @@ export class ResourceFunctionsService extends BaseService {
 
   private functionById$: Observable<ResourceFunction[]> = this.functions$.pipe(
     switchMap((id: number) => this.getResourceFunctions(id)),
-    shareReplay(1),
   );
 
   private functionByTypeId$: Observable<ResourceFunction[]> = this.functionsForType$.pipe(
     switchMap((id: number) => this.getResourceTypeFunctions(id)),
-    shareReplay(1),
   );
 
   functions = toSignal(this.functionById$, { initialValue: [] });

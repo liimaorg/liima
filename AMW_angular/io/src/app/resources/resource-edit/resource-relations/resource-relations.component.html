@@ -5,11 +5,11 @@
     [actionName]="'Add Relation'"
     [canAction]="isDefaultResourceType() && permissions().canUpdateProperty && this.contextId() === 1"
     [isCollapsed]="false"
-    [noContent]="!hasRelations()"
+    [noContent]="!hasRelations() && !canSetRuntime()"
     [notAllowed]="false"
     (tileAction)="showAddRelationModal()"
   >
-    @if (hasRelations()) {
+    @if (hasRelations() || canSetRuntime()) {
       <div class="relations-layout">
         <div class="relations-container">
           @if (canSetRuntime()) {

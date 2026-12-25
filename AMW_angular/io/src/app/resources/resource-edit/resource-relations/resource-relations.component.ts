@@ -20,6 +20,8 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { IconComponent } from 'src/app/shared/icon/icon.component';
 import { ModalHeaderComponent } from 'src/app/shared/modal-header/modal-header.component';
 import { ResourceService } from '../../services/resource.service';
+import { ResourceEditorState } from '../../services/resource-editor-state.service';
+import { ResourceRelationsService } from '../../services/resource-relations.service';
 import { ResourceTypesService } from '../../services/resource-types.service';
 import { PropertyUpdate } from '../../services/resource-properties.service';
 import { GroupedResourceRelations, ResourceRelation, UnresolvedRelation } from '../../models/resource-relation';
@@ -37,6 +39,7 @@ import { getResourcePropertyPermissions } from '../resource-property-permissions
 
 @Component({
   selector: 'app-resource-relations',
+  providers: [ResourceRelationsService, ResourceActivationService],
   standalone: true,
   imports: [
     TileComponent,
@@ -59,9 +62,10 @@ import { getResourcePropertyPermissions } from '../resource-property-permissions
 })
 export class ResourceRelationsComponent extends BaseRelationsDirective {
   private resourceService = inject(ResourceService);
+  private editorState = inject(ResourceEditorState);
   private resourceTypesService = inject(ResourceTypesService);
   private resourceActivationService = inject(ResourceActivationService);
-  resource: Signal<Resource | null> = this.resourceService.resource;
+  resource: Signal<Resource | null> = this.editorState.resource;
 
   @ViewChild('addRelationModal') addRelationModal!: TemplateRef<void>;
   @ViewChild('removeRelationConfirmation') removeRelationConfirmation!: TemplateRef<void>;
@@ -138,7 +142,7 @@ export class ResourceRelationsComponent extends BaseRelationsDirective {
 
   hasNewerRelease = computed(() => {
     const res = this.resource();
-    const releases = this.resourceService.releasesForResourceGroup();
+    const releases = this.editorState.releases();
     if (!res?.release || !releases?.length) return false;
     const currentRelease = releases.find((release) => release.release === res.release);
     if (!currentRelease) return false;
@@ -418,7 +422,7 @@ export class ResourceRelationsComponent extends BaseRelationsDirective {
     const res = this.resource();
     if (res?.release) {
       const selectedGroup = this.availableResourceGroups().find((g) => g.id === groupId);
-      const currentRelease = this.resourceService.releasesForResourceGroup().find((r) => r.release === res.release);
+      const currentRelease = this.editorState.releases().find((r) => r.release === res.release);
       const candidateReleases = selectedGroup?.releases ?? [];
       const onlyNewerReleases =
         currentRelease != null &&
