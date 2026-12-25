@@ -21,22 +21,42 @@
         <div class="relation-detail-panel">
           <div class="relation-detail-header">
             <h3 class="relation-detail-title">{{ rel.name }}</h3>
-            @if (permissions().canUpdateProperty && contextId() === 1) {
-              <app-button [variant]="'secondary'" [size]="'sm'" (click)="showRemoveTypeRelationConfirmation()">
-                <app-icon icon="trash"></app-icon>
-                Remove Relation
-              </app-button>
+            @if (permissions().canUpdateProperty) {
+              <div class="d-flex gap-2 align-items-center">
+                <app-button
+                  [variant]="'light'"
+                  [size]="'sm'"
+                  [dataTestId]="'button-cancel'"
+                  [disabled]="!hasChanges() || isSaving()"
+                  (click)="resetChanges()"
+                  >Cancel</app-button
+                >
+                <app-button
+                  [variant]="'primary'"
+                  [size]="'sm'"
+                  [dataTestId]="'button-save'"
+                  [disabled]="!hasChanges() || isSaving()"
+                  (click)="saveChanges()"
+                >
+                  {{ isSaving() ? 'Saving...' : 'Save' }}
+                </app-button>
+                @if (contextId() === 1) {
+                  <app-button
+                    [variant]="'secondary'"
+                    [size]="'sm'"
+                    [additionalClasses]="'ms-2'"
+                    (click)="showRemoveTypeRelationConfirmation()"
+                  >
+                    <app-icon icon="trash"></app-icon>
+                    Remove Relation
+                  </app-button>
+                }
+              </div>
             }
           </div>
           <div class="relation-detail-body">
             <app-loading-indicator [isLoading]="isLoadingProperties()"></app-loading-indicator>
-            <app-properties-panel
-              [canEdit]="permissions().canUpdateProperty"
-              [isSaving]="isSaving()"
-              [hasChanges]="hasChanges()"
-              (cancelAction)="resetChanges()"
-              (saveAction)="saveChanges()"
-            >
+            <app-properties-panel>
               <app-properties-list
                 [properties]="properties()"
                 [canEdit]="permissions().canUpdateProperty"
@@ -100,8 +120,7 @@
   ></app-modal-header>
   <div class="modal-body">
     <p class="text">
-      Are you sure you want to delete the resource relation <b>{{ selectedRelation()?.name }}</b
-      >?
+      Are you sure you want to delete the resource relation <b>{{ selectedRelation()?.name }}</b>?
     </p>
     <p class="text">If you continue, all defined property values for the relation will be lost.</p>
   </div>

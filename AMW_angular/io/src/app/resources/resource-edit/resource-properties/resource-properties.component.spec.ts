@@ -88,6 +88,7 @@ describe('ResourcePropertiesComponent', () => {
     await fixture.whenStable();
     const input: HTMLInputElement = fixture.nativeElement.querySelector('input.property-input');
     const save: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="button-save"]');
+    expect(save.closest('.tile-header')).not.toBeNull();
     expect(save.disabled).toBe(true);
 
     input.focus();
@@ -110,6 +111,23 @@ describe('ResourcePropertiesComponent', () => {
     save.click();
 
     expect(saveProperties).toHaveBeenCalledWith(42, [{ name: 'resourceName', value: 'Invoices' }], [], 1);
+  });
+
+  it('should hide header actions when the Properties tile is collapsed', () => {
+    vi.spyOn(component, 'permissions').mockReturnValue({ ...component.permissions(), canUpdateProperty: true });
+    fixture.detectChanges();
+
+    const header: HTMLDivElement = fixture.nativeElement.querySelector('.tile-header');
+    expect(fixture.nativeElement.querySelector('[data-testid="button-cancel"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="button-save"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.tile-action-bar app-button')).not.toBeNull();
+
+    header.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-testid="button-cancel"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="button-save"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.tile-action-bar app-button')).toBeNull();
   });
 
   it('should keep the resource name and pending edits when saving fails', () => {

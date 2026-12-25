@@ -26,8 +26,14 @@
     font-size: 1.25rem;
   }
 
-  .tile-action-bar,
-  span {
+  .tile-header-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .tile-action-bar span {
     padding-left: 0.5em;
   }
 

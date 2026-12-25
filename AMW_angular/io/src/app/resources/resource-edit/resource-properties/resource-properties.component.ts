@@ -11,6 +11,7 @@ import { PropertyDeleteModalService } from '../../services/property-delete-modal
 import { PropertyDeleteModalComponent } from '../../property-delete-modal/property-delete-modal.component';
 import { BasePropertiesDirective } from '../../base-properties/base-properties.directive';
 import { getResourcePropertyPermissions } from '../resource-property-permissions';
+import { ButtonComponent } from '../../../shared/button/button.component';
 
 @Component({
   selector: 'app-resource-properties',
@@ -21,6 +22,7 @@ import { getResourcePropertyPermissions } from '../resource-property-permissions
     PropertiesPanelComponent,
     PropertiesListComponent,
     PropertyDeleteModalComponent,
+    ButtonComponent,
   ],
   providers: [PropertyDeleteModalService, ResourcePropertiesService],
   templateUrl: './resource-properties.component.html',
