@@ -556,7 +556,7 @@ public class PropertyEditorTest {
         HasContexts hasContextMergedMock = mock(HasContexts.class);
         when(entityManagerMock.merge((HasContexts<?>) relation)).thenReturn(hasContextMergedMock);
 
-        ResourceContextEntity resourceContextEntityMock = mock(ResourceContextEntity.class);
+        ResourceRelationContextEntity resourceContextEntityMock = mock(ResourceRelationContextEntity.class);
         when(hasContextMergedMock.getOrCreateContext(ArgumentMatchers.<ContextEntity>any()))
                 .thenReturn(resourceContextEntityMock);
 
@@ -721,6 +721,7 @@ public class PropertyEditorTest {
         // then
         verify(propertyValueServiceMock).resetPropertyValue(ArgumentMatchers.any(ContextDependency.class),
                 ArgumentMatchers.anyInt());
+        verify(auditServiceMock).storeIdInThreadLocalForAuditLog(resourceContextEntityMock);
     }
 
     @Test

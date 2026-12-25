@@ -419,6 +419,7 @@ public class PropertyEditor {
             HasContexts<?> hasContextMerged = entityManager.merge(hasContexts);
             ContextEntity contextMerged = entityManager.merge(context);
             ContextDependency<?> contextDependency = hasContextMerged.getOrCreateContext(contextMerged);
+            auditService.storeIdInThreadLocalForAuditLog(contextDependency);
             propertyValueService.resetPropertyValue(contextDependency, propertyDescriptorId);
         } else {
             log.warning("Not allowed to reset property value");

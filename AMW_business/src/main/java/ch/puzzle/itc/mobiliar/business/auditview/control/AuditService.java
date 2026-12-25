@@ -30,6 +30,7 @@ import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceContextEntit
 import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceEntity;
 import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceTypeContextEntity;
 import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceTypeEntity;
+import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.AbstractResourceRelationEntity;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.ConsumedResourceRelationEntity;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.ProvidedResourceRelationEntity;
 import ch.puzzle.itc.mobiliar.business.resourcerelation.entity.ResourceRelationContextEntity;
@@ -214,9 +215,9 @@ public class AuditService {
         } else if (owner instanceof ResourceTypeContextEntity) {
             setResourceTypeIdInThreadLocal(((ResourceTypeContextEntity) owner).getResourceTypeEntity().getId());
         } else if (owner instanceof ResourceRelationContextEntity) {
-            ConsumedResourceRelationEntity consumed = ((ResourceRelationContextEntity) owner).getConsumedResourceRelation();
-            if (consumed != null) {
-                setResourceIdInThreadLocal(consumed.getMasterResourceId());
+            AbstractResourceRelationEntity relation = ((ResourceRelationContextEntity) owner).getContextualizedObject();
+            if (relation != null && relation.getMasterResource() != null) {
+                setResourceIdInThreadLocal(relation.getMasterResource().getId());
             }
         }
     }
