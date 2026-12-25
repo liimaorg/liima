@@ -36,9 +36,6 @@ export class ResourcePropertiesComponent extends BasePropertiesDirective {
     if (this.showAppNameProperty()) {
       result.push(this.appNameProperty());
     }
-    if (this.showOutOfServiceProperty()) {
-      result.push(this.outOfServiceProperty());
-    }
     result.push(...props());
     return result;
   });
@@ -110,24 +107,7 @@ export class ResourcePropertiesComponent extends BasePropertiesDirective {
     optional: false,
   }));
 
-  private outOfServiceProperty = computed<Property>(() => ({
-    name: 'outOfService',
-    displayName: 'Out Of Service',
-    value: this.resource()?.outOfServiceReleaseName || '',
-    replacedValue: '',
-    generalComment: '',
-    valueComment: 'staticProperty',
-    descriptorId: -2,
-    context: 'Global',
-    optional: true,
-    disabled: true,
-  }));
-
   private showAppNameProperty = computed(() => {
     return this.contextId() === 1;
-  });
-
-  private showOutOfServiceProperty = computed(() => {
-    return this.resource()?.resourceTypeId === 1;
   });
 }

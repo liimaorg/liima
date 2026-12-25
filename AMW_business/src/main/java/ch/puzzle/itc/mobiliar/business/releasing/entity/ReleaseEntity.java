@@ -48,7 +48,6 @@ import org.hibernate.envers.NotAudited;
 import ch.puzzle.itc.mobiliar.business.database.control.Constants;
 import ch.puzzle.itc.mobiliar.business.deploy.entity.DeploymentEntity;
 import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceEntity;
-import ch.puzzle.itc.mobiliar.business.resourcegroup.entity.ResourceGroupEntity;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -62,8 +61,8 @@ import lombok.Setter;
 @Entity
 @Audited
 @Table(name = "TAMW_release")
-@EqualsAndHashCode(exclude = {"resources", "deployments", "outOfServiceResourceGroups"})
-@JsonIgnoreProperties(value = {"resources", "deployments", "outOfServiceResourceGroups"})
+@EqualsAndHashCode(exclude = {"resources", "deployments"})
+@JsonIgnoreProperties(value = {"resources", "deployments"})
 public class ReleaseEntity implements Serializable, Comparable<ReleaseEntity> {
 
     @Getter
@@ -124,19 +123,6 @@ public class ReleaseEntity implements Serializable, Comparable<ReleaseEntity> {
     @XmlTransient
     @JsonIgnore
     private Set<DeploymentEntity> deployments;
-
-    /**
-     * The resource groups which are "out of service" with this release. Please
-     * note that this reference only exists to control cascading and for
-     * completeness - there is no use case (yet) in which this direction of the
-     * relation might be useful
-     */
-    @Getter
-    @Setter
-    @OneToMany(mappedBy = "outOfServiceRelease")
-    @XmlTransient
-    @JsonIgnore
-    private Set<ResourceGroupEntity> outOfServiceResourceGroups;
 
     @Getter
     @Setter

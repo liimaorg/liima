@@ -130,6 +130,9 @@
 
     <include file="changesets/data/viewer_add_resource_type_function_read.xml" relativeToChangelogFile="true"/>
 
+    <!-- 1.18.17 -->
+    <include file="changesets/model/refactoring/remove_out_of_service.xml" relativeToChangelogFile="true"/>
+
     <!-- Enable only after permission duplicate cleanup and write-side conflict handling are deployed.
     <include file="changesets/model/newPermissions/unique_restrictions.xml" relativeToChangelogFile="true"/>
     -->

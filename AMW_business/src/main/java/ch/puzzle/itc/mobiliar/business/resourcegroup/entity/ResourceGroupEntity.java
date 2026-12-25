@@ -61,11 +61,6 @@ public class ResourceGroupEntity implements Serializable, Comparable<ResourceGro
 
 	@Getter
 	@Setter
-	@ManyToOne
-	private ReleaseEntity outOfServiceRelease;
-
-	@Getter
-	@Setter
 	@OneToMany(mappedBy = "resourceGroup", cascade = CascadeType.REMOVE)
 	private Set<ResourceEntity> resources = new HashSet<ResourceEntity>();
 
