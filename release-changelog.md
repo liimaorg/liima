@@ -1,9 +1,11 @@
 # Unreleased
-  * **Angular:** Move property editor Save/Cancel actions into the editor headers, placing Related Resources actions after the release selector.
-  * **Angular:** Remove the redundant outer scrollbar in Related Resources when a relation has many properties.
   * **Breaking change:** Remove `POST /resources/relations/merge-duplicates`, its migration service, and dedicated tests.
   * **Cleanup required before upgrading:** Back up the database, pause all writers, and run the duplicate-relation cleanup on an earlier release that still provides the endpoint. Verify `groupCount=0` in a final dry run, then upgrade and apply the uniqueness constraints before resuming writers. See the [cleanup instructions](AMW_db_scripts/rel_cleanup/README.md).
   
+# v1.18.18
+* **Angular:** Move property editor Save/Cancel actions into the editor headers, placing Related Resources actions after the release selector [#1098](https://github.com/liimaorg/liima/pull/1098).
+* **Angular:** Remove the redundant outer scrollbar in Related Resources when a relation has many properties [#1099](https://github.com/liimaorg/liima/pull/1099).
+
 # v1.18.17
 * Permissions:
   * Fix saving resource functions requiring resource type function permission; check update permission against the function's owning resource group and type [#1091](https://github.com/liimaorg/liima/pull/1091).
