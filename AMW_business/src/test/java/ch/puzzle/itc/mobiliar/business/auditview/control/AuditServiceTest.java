@@ -292,6 +292,25 @@ public class AuditServiceTest {
     }
 
     @Test
+    public void shouldSetResourceIdInThreadLocalForAbstractContext_providedResourceRelationEntity() {
+        // given
+        int resourceId = 456;
+        ResourceEntity resource = new ResourceEntity();
+        resource.setId(resourceId);
+        ProvidedResourceRelationEntity providedResourceRelationEntity = new ProvidedResourceRelationEntity();
+        providedResourceRelationEntity.setMasterResource(resource);
+        ResourceRelationContextEntity resourceRelationContextEntity = new ResourceRelationContextEntity();
+        resourceRelationContextEntity.setContextualizedObject(providedResourceRelationEntity);
+
+        // when
+        auditService.storeIdInThreadLocalForAuditLog(resourceRelationContextEntity);
+
+        // then
+        MatcherAssert.assertThat((Integer) ThreadLocalUtil.getThreadVariable(ThreadLocalUtil.KEY_RESOURCE_ID), is(resourceId));
+        MatcherAssert.assertThat(ThreadLocalUtil.getThreadVariable(ThreadLocalUtil.KEY_RESOURCE_TYPE_ID), is(nullValue()));
+    }
+
+    @Test
     public void shouldAuditViewEntryIsRelevantBecauseOldAndNewValueAreNotEqual(){
         // given
         String oldValue = "Technical Key: appLogLevel-tmp";
