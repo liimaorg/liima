@@ -1,8 +1,6 @@
 .relations-layout {
   display: flex;
   gap: 0.5rem;
-  max-height: 50vh;
-  overflow-y: auto;
 }
 
 .relations-container {
@@ -18,7 +16,7 @@
 
 .relation-detail-panel {
   flex: 1 1 auto;
-  overflow-y: auto;
+  min-width: 0;
 }
 
 .relation-detail-header {
