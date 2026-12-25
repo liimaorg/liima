@@ -21,6 +21,7 @@
 package ch.puzzle.itc.mobiliar.business.generator.control.extracted.properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.ArrayList;
@@ -70,7 +71,7 @@ public class BasePropertyCollectorTest {
 		properties.add(p);
 		
 		// when
-		Map<String, FreeMarkerProperty> result = c.translatePropertyList(properties , null, null, null, null, null);
+		Map<String, FreeMarkerProperty> result = c.translatePropertyList(properties , null, null, null, null);
 		
 		// then
 		assertNotNull(result);
@@ -94,7 +95,7 @@ public class BasePropertyCollectorTest {
 		properties.add(p);
 		
 		// when
-		Map<String, FreeMarkerProperty> result = c.translatePropertyList(properties , null, null, null, null, null);
+		Map<String, FreeMarkerProperty> result = c.translatePropertyList(properties , null, null, null, null);
 		
 		// then
 		assertNotNull(result);
@@ -117,7 +118,7 @@ public class BasePropertyCollectorTest {
 		properties.add(p);
 		
 		// when
-		Map<String, FreeMarkerProperty> result = c.translatePropertyList(properties , null, null, null, null, null);
+		Map<String, FreeMarkerProperty> result = c.translatePropertyList(properties , null, null, null, null);
 		
 		// then
 		assertNotNull(result);
@@ -139,7 +140,7 @@ public class BasePropertyCollectorTest {
 		properties.add(p);
 		
 		// when
-		Map<String, FreeMarkerProperty> result = c.translatePropertyList(properties , null, null, null, null, null);
+		Map<String, FreeMarkerProperty> result = c.translatePropertyList(properties , null, null, null, null);
 		
 		// then
 		assertNotNull(result);
@@ -162,7 +163,7 @@ public class BasePropertyCollectorTest {
 		properties.add(p);
 		
 		// when
-		Map<String, FreeMarkerProperty> result = c.translatePropertyList(properties , null, null, null, null, null);
+		Map<String, FreeMarkerProperty> result = c.translatePropertyList(properties , null, null, null, null);
 		
 		// then
 		assertNotNull(result);
@@ -184,7 +185,7 @@ public class BasePropertyCollectorTest {
 		properties.add(p);
 		
 		// when
-		Map<String, FreeMarkerProperty> result = c.translatePropertyList(properties , null, null, null, null, null);
+		Map<String, FreeMarkerProperty> result = c.translatePropertyList(properties , null, null, null, null);
 		
 		// then
 		assertNotNull(result);
@@ -208,7 +209,7 @@ public class BasePropertyCollectorTest {
 		properties.add(p);
 		
 		// when
-		Map<String, FreeMarkerProperty> result = c.translatePropertyList(properties , null, null, null, null, null);
+		Map<String, FreeMarkerProperty> result = c.translatePropertyList(properties , null, null, null, null);
 		
 		// then
 		assertNotNull(result);
@@ -219,16 +220,16 @@ public class BasePropertyCollectorTest {
 	@Test
 	public void translatePropertyList_shouldAddAdditionalProperties() {
 		// when
-		Map<String, FreeMarkerProperty> result = c.translatePropertyList(null,"name", Integer.valueOf(1), Integer.valueOf(2), "release", "outofServiceRel");
+		Map<String, FreeMarkerProperty> result = c.translatePropertyList(null,"name", Integer.valueOf(1), Integer.valueOf(2), "release");
 		
 		// then
 		assertNotNull(result);
-		assertEquals(5, result.keySet().size());
+		assertEquals(4, result.keySet().size());
 		assertEquals("name", result.get("name").getCurrentValue());
 		assertEquals("1", result.get("id").getCurrentValue());
 		assertEquals("2", result.get("resGroupId").getCurrentValue());
 		assertEquals("release", result.get("release").getCurrentValue());
-		assertEquals("outofServiceRel", result.get("outOfServiceRelease").getCurrentValue());
+		assertFalse(result.containsKey("outOfServiceRelease"));
 		
 	}
 

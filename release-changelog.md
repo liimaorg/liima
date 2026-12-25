@@ -1,6 +1,7 @@
 # Unreleased
   * Audit resource relation property deletions under the owning resource, including provided relations.
   * Angular: refresh the displayed name and title after renaming a resource or resource type without requiring a browser reload.
+  * Remove the unused Out Of Service field and its backend association and database columns [#1022](https://github.com/liimaorg/liima/issues/1022).
   * Angular: allow clearing a resource relation name when no unnamed relation already exists for the same master and slave resource.
   * **Breaking change:** Remove `POST /resources/relations/merge-duplicates`, its migration service, and dedicated tests.
   * **Cleanup required before upgrading:** Back up the database, pause all writers, and run the duplicate-relation cleanup on an earlier release that still provides the endpoint. Verify `groupCount=0` in a final dry run, then upgrade and apply the uniqueness constraints before resuming writers. See the [cleanup instructions](AMW_db_scripts/rel_cleanup/README.md).

@@ -40,10 +40,9 @@ public class BasePropertyCollector {
 	private static final String RESERVED_PROPERTY_ID = "id";
 	private static final String RESERVED_PROPERTY_RELEASE = "release";
     private static final String RESERVED_PROPERTY_GROUP_ID = "resGroupId";
-	private static final String RESERVED_PROPERTY_OUT_OF_SERVICE = "outOfServiceRelease";
 
 	
-	protected Map<String, FreeMarkerProperty> translatePropertyList(final List<PropertyEntity> properties, final String name, final Integer id, final Integer groupId, final String release, final String outOfServiceRelease) {
+	protected Map<String, FreeMarkerProperty> translatePropertyList(final List<PropertyEntity> properties, final String name, final Integer id, final Integer groupId, final String release) {
 		final Map<String, FreeMarkerProperty> result = new TreeMap<>();
 		if (properties != null) {
 			for (final PropertyEntity p : properties) {
@@ -69,9 +68,6 @@ public class BasePropertyCollector {
 		if(groupId !=null){
 		     result.put(RESERVED_PROPERTY_GROUP_ID,  new FreeMarkerProperty(groupId.toString(), RESERVED_PROPERTY_GROUP_ID));
 		}
-		if(outOfServiceRelease != null){
-			result.put(RESERVED_PROPERTY_OUT_OF_SERVICE,  new FreeMarkerProperty(outOfServiceRelease, RESERVED_PROPERTY_OUT_OF_SERVICE));
-		}
 		return result;
 	}
 
@@ -80,7 +76,7 @@ public class BasePropertyCollector {
 			final ContextEntity context,
 			final AbstractResourceRelationEntity relation) {
 		return translatePropertyList(getPropertiesForRelation(context, relation),
-				resource.getName(), resource.getId(), resource.getResourceGroup().getId(), null, null);
+				resource.getName(), resource.getId(), resource.getResourceGroup().getId(), null);
 	}
 
 	// returns flat property list <String,FreeMarkerProperty>
@@ -88,16 +84,14 @@ public class BasePropertyCollector {
 			final ContextEntity context,
 			AMWTemplateExceptionHandler templateExceptionHandler) {
 
-		String outOfServiceRelease = resource.getResourceGroup().getOutOfServiceRelease() != null ? resource.getResourceGroup().getOutOfServiceRelease().getName() : null;
-
 		return translatePropertyList(getPropertiesForResource(resource, context, templateExceptionHandler),
-				resource.getName(), resource.getId(), resource.getResourceGroup().getId(), resource.getRelease() != null ? resource.getRelease().getName() : null, outOfServiceRelease);
+				resource.getName(), resource.getId(), resource.getResourceGroup().getId(), resource.getRelease() != null ? resource.getRelease().getName() : null);
 	}
 
 	// returns flat property list <String,FreeMarkerProperty>
 	public Map<String, FreeMarkerProperty> propertiesForContext(final ContextEntity context) {
 	    Map<String, FreeMarkerProperty> result = translatePropertyList(utils().getPropertyValues(context),
-			    context.getName(), context.getId(), null, null, null);
+			    context.getName(), context.getId(), null, null);
 	    result.put(RESERVED_PROPERTY_DOMAIN, new FreeMarkerProperty(getDomainName(context), RESERVED_PROPERTY_DOMAIN));
 		result.put(RESERVED_PROPERTY_NAME_ALIAS, new FreeMarkerProperty(context.getNameAlias(), RESERVED_PROPERTY_NAME_ALIAS));
 	    return result;
