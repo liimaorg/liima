@@ -77,7 +77,7 @@ test.describe.serial("Resource Edit Page - Properties", () => {
     await propertyInput.fill("temporary-value");
     await page.keyboard.press("Tab");
 
-    const cancelButton = page.locator("app-resource-properties").getByRole("button", { name: "Cancel" });
+    const cancelButton = page.locator("app-resource-properties").getByTestId("button-cancel");
     await expect(cancelButton).toBeVisible();
     await cancelButton.click();
 

@@ -8,13 +8,28 @@
   [noContent]="false"
   [notAllowed]="false"
 >
-  <app-properties-panel
-    [canEdit]="permissions().canUpdateProperty"
-    [isSaving]="isSaving()"
-    [hasChanges]="hasChanges()"
-    (cancelAction)="resetChanges()"
-    (saveAction)="saveChanges()"
-  >
+  @if (permissions().canUpdateProperty) {
+    <div tileHeaderActions class="d-flex gap-2">
+      <app-button
+        [variant]="'light'"
+        [size]="'sm'"
+        [dataTestId]="'button-cancel'"
+        [disabled]="!hasChanges() || isSaving()"
+        (click)="resetChanges()"
+        >Cancel</app-button
+      >
+      <app-button
+        [variant]="'primary'"
+        [size]="'sm'"
+        [dataTestId]="'button-save'"
+        [disabled]="!hasChanges() || isSaving()"
+        (click)="saveChanges()"
+      >
+        {{ isSaving() ? 'Saving...' : 'Save' }}
+      </app-button>
+    </div>
+  }
+  <app-properties-panel>
     <app-properties-list
       [properties]="properties()"
       [canEdit]="permissions().canUpdateProperty"

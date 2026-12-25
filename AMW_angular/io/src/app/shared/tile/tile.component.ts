@@ -11,8 +11,8 @@ import { ButtonComponent } from '../button/button.component';
       <div
         tabindex="0"
         class="tile-header"
-        (keyup.enter)="noCollapse() ? null : toggleBody()"
-        (click)="noCollapse() ? null : toggleBody()"
+        (keyup.enter)="noCollapse() ? null : toggleBody($event)"
+        (click)="noCollapse() ? null : toggleBody($event)"
         [ngClass]="noCollapse() || showBody() ? 'opened' : 'closed'"
         [attr.role]="noCollapse() ? null : 'button'"
         [attr.aria-expanded]="noCollapse() ? null : showBody()"
@@ -27,14 +27,19 @@ import { ButtonComponent } from '../button/button.component';
           }
           {{ title() }}
         </div>
-        @if (canAction() && (noCollapse() || showBody())) {
-          <div class="tile-action-bar">
-            <app-button [variant]="'primary'" [size]="'sm'" (click)="doTileAction($event)">
-              <app-icon icon="plus-circle" />
-              <span>{{ actionName() }}</span></app-button
-            >
-          </div>
-        }
+        <div class="tile-header-actions">
+          @if (canAction() && (noCollapse() || showBody())) {
+            <div class="tile-action-bar">
+              <app-button [variant]="'primary'" [size]="'sm'" (click)="doTileAction($event)">
+                <app-icon icon="plus-circle" />
+                <span>{{ actionName() }}</span></app-button
+              >
+            </div>
+          }
+          @if (noCollapse() || showBody()) {
+            <ng-content select="[tileHeaderActions]"></ng-content>
+          }
+        </div>
       </div>
       @if (noCollapse() || showBody()) {
         <div class="tile-body">
@@ -74,7 +79,8 @@ export class TileComponent {
 
   showBody = linkedSignal(() => !this.isCollapsed());
 
-  toggleBody() {
+  toggleBody(event?: Event) {
+    if (event?.target instanceof Element && event.target.closest('[tileHeaderActions]')) return;
     this.showBody.update((current) => !current);
   }
 

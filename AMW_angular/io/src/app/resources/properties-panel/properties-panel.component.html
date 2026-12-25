@@ -10,22 +10,3 @@
 <div class="properties-section">
   <ng-content></ng-content>
 </div>
-<div class="properties-footer">
-  @if (canEdit()) {
-    <div class="action-buttons">
-      <app-button [variant]="'light'" [size]="'sm'" [dataTestId]="'button-cancel'" [disabled]="!hasChanges() || isSaving()"
-        (click)="cancelAction.emit()"
-        >Cancel</app-button
-      >
-      <app-button
-        [variant]="'primary'"
-        [size]="'sm'"
-        (click)="saveAction.emit()"
-        [dataTestId]="'button-save'"
-        [disabled]="!hasChanges() || isSaving()"
-      >
-        {{ isSaving() ? 'Saving...' : 'Save' }}
-      </app-button>
-    </div>
-  }
-</div>

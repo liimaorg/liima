@@ -66,37 +66,57 @@
               <a class="nav-link" [routerLink]="['/resource/edit']" [queryParams]="{ ctx: 1, id: rel.slaveId }">
                 <h3 class="relation-detail-title">{{ rel.relatedResourceName }}</h3>
               </a>
-              @if (rel.availableReleases && rel.availableReleases.length > 1) {
-                <ng-select
-                  id="selectRelease"
-                  [clearable]="false"
-                  [ngModel]="selectedRelationIdForRelease()"
-                  (ngModelChange)="onReleaseChange($event)"
-                  name="release"
-                >
-                  @for (release of rel.availableReleases; track release.relationId) {
-                    <ng-option [value]="release.relationId">{{ release.releaseName }}</ng-option>
+              <div class="d-flex gap-2 align-items-center">
+                @if (rel.availableReleases && rel.availableReleases.length > 1) {
+                  <ng-select
+                    id="selectRelease"
+                    [clearable]="false"
+                    [ngModel]="selectedRelationIdForRelease()"
+                    (ngModelChange)="onReleaseChange($event)"
+                    name="release"
+                  >
+                    @for (release of rel.availableReleases; track release.relationId) {
+                      <ng-option [value]="release.relationId">{{ release.releaseName }}</ng-option>
+                    }
+                  </ng-select>
+                } @else {
+                  <span class="relation-release-value">{{ rel.relatedResourceRelease }}</span>
+                }
+                @if (permissions().canUpdateProperty) {
+                  <app-button
+                    [variant]="'light'"
+                    [size]="'sm'"
+                    [dataTestId]="'button-cancel'"
+                    [disabled]="!hasChanges() || isSaving()"
+                    (click)="resetChanges()"
+                    >Cancel</app-button
+                  >
+                  <app-button
+                    [variant]="'primary'"
+                    [size]="'sm'"
+                    [dataTestId]="'button-save'"
+                    [disabled]="!hasChanges() || isSaving()"
+                    (click)="saveChanges()"
+                  >
+                    {{ isSaving() ? 'Saving...' : 'Save' }}
+                  </app-button>
+                  @if (contextId() === 1) {
+                    <app-button
+                      [variant]="'secondary'"
+                      [size]="'sm'"
+                      [additionalClasses]="'ms-2'"
+                      (click)="showRemoveRelationConfirmation()"
+                    >
+                      <app-icon icon="trash"></app-icon>
+                      Remove Relation
+                    </app-button>
                   }
-                </ng-select>
-              } @else {
-                <span class="relation-release-value">{{ rel.relatedResourceRelease }}</span>
-              }
-              @if (permissions().canUpdateProperty && contextId() === 1) {
-                <app-button [variant]="'secondary'" [size]="'sm'" (click)="showRemoveRelationConfirmation()">
-                  <app-icon icon="trash"></app-icon>
-                  Remove Relation
-                </app-button>
-              }
+                }
+              </div>
             </div>
             <div class="relation-detail-body">
               <app-loading-indicator [isLoading]="isLoadingProperties()"></app-loading-indicator>
-              <app-properties-panel
-                [canEdit]="permissions().canUpdateProperty"
-                [isSaving]="isSaving()"
-                [hasChanges]="hasChanges()"
-                (cancelAction)="resetChanges()"
-                (saveAction)="saveChanges()"
-              >
+              <app-properties-panel>
                 <app-properties-list
                   [properties]="properties()"
                   [canEdit]="permissions().canUpdateProperty"
