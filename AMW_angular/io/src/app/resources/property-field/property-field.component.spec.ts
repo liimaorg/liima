@@ -46,6 +46,57 @@ describe('PropertyFieldComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it.each([
+    { label: 'text input', value: 'original', encrypted: false, selector: 'input.property-input' },
+    { label: 'textarea', value: 'a'.repeat(71), encrypted: false, selector: 'textarea.property-input' },
+    { label: 'encrypted input', value: 'secret', encrypted: true, selector: 'input.property-input' },
+  ])('should emit edits from a $label before blur', async ({ value, encrypted, selector }) => {
+    componentRef.setInput('property', baseProperty({ value, encrypted }));
+    componentRef.setInput('canEdit', true);
+    componentRef.setInput('canDecrypt', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const valueSpy = vi.fn();
+    component.valueChange.subscribe(valueSpy);
+    const field: HTMLInputElement | HTMLTextAreaElement = fixture.nativeElement.querySelector(selector);
+    field.focus();
+    field.value = 'updated';
+    field.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(document.activeElement).toBe(field);
+    expect(component.localValue).toBe('updated');
+    expect(valueSpy).toHaveBeenCalledExactlyOnceWith('updated');
+    expect(component.touched()).toBe(false);
+    if (encrypted) {
+      expect(component.showDecrypted()).toBe(true);
+    }
+
+    field.blur();
+    fixture.detectChanges();
+
+    expect(valueSpy).toHaveBeenCalledTimes(1);
+    expect(component.touched()).toBe(true);
+    expect(component.showDecrypted()).toBe(false);
+  });
+
+  it('should not emit value changes when resetting or blurring a reset field', () => {
+    componentRef.setInput(
+      'property',
+      baseProperty({ value: 'CURRENT', replacedValue: 'PARENT', definedInContext: true }),
+    );
+    fixture.detectChanges();
+    const valueSpy = vi.fn();
+    component.valueChange.subscribe(valueSpy);
+
+    component.toggleReset();
+    component.onBlur();
+
+    expect(component.localValue).toBe('PARENT');
+    expect(component.resetChecked()).toBe(true);
+    expect(valueSpy).not.toHaveBeenCalled();
+  });
+
   it('should generate unique field and reset ids for properties with the same name', () => {
     const property = baseProperty({ name: 'namespace', definedInContext: true });
     componentRef.setInput('property', property);

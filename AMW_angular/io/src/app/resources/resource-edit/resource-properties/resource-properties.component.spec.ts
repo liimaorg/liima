@@ -82,6 +82,36 @@ describe('ResourcePropertiesComponent', () => {
     expect(component.hasChanges()).toBe(false);
   });
 
+  it('should enable Save while typing, disable it when reverted, and save without blur', async () => {
+    vi.spyOn(component, 'permissions').mockReturnValue({ ...component.permissions(), canUpdateProperty: true });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input.property-input');
+    const save: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="button-save"]');
+    expect(save.disabled).toBe(true);
+
+    input.focus();
+    input.value = 'Invoices';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(document.activeElement).toBe(input);
+    expect(save.disabled).toBe(false);
+
+    input.value = 'Orders';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(save.disabled).toBe(true);
+
+    input.value = 'Invoices';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    save.click();
+
+    expect(saveProperties).toHaveBeenCalledWith(42, [{ name: 'resourceName', value: 'Invoices' }], [], 1);
+  });
+
   it('should keep the resource name and pending edits when saving fails', () => {
     component.onPropertyChange('resourceName', 'Invoices');
     component.saveChanges();

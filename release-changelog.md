@@ -1,4 +1,5 @@
 # Unreleased
+  * Angular: enable property Save buttons while typing, without requiring the field to lose focus.
   * Angular: show Set Runtime for newly created application servers even when they have no related resources.
   * Angular: separate resource HTTP access from page-scoped editor and list state, cancel obsolete loads on navigation, and handle deleted resources without retaining stale editor data.
   * Audit resource relation property deletions under the owning resource, including provided relations.

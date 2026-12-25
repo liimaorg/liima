@@ -112,6 +112,7 @@ export class PropertyFieldComponent {
 
   set localValue(value: string) {
     this.internalValue.set(value);
+    this.valueChange.emit(value);
   }
 
   onFocus() {
@@ -128,7 +129,6 @@ export class PropertyFieldComponent {
       this.showDecrypted.set(false);
     }
     this.validate();
-    this.valueChange.emit(this.localValue);
   }
 
   toggleReset(tooltip?: NgbTooltip) {
