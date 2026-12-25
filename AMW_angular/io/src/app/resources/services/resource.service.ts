@@ -1,7 +1,7 @@
-import { inject, Injectable, signal } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, of, startWith, Subject } from 'rxjs';
-import { catchError, finalize, map, shareReplay, switchMap, tap } from 'rxjs/operators';
+import { inject, Injectable } from '@angular/core';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { catchError, map, tap } from 'rxjs/operators';
 import { Resource } from '../models/resource';
 import { Release } from '../models/release';
 import { Relation } from '../models/relation';
@@ -9,7 +9,6 @@ import { CopyFromCandidate } from '../models/copy-from-candidate';
 import { AppWithVersion } from '../../deployment/app-with-version';
 import { BaseService } from '../../base/base.service';
 import { ResourceType } from '../models/resource-type';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../auth/auth.service';
 
 interface Named {
@@ -20,57 +19,6 @@ interface Named {
 export class ResourceService extends BaseService {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
-  private loadingResource = signal(false);
-  private resourceRequestId = 0;
-
-  private resourceType$: Subject<ResourceType> = new Subject<ResourceType>();
-  private resourceId$: Subject<number> = new Subject<number>();
-
-  private resourceGroupListForType$: Observable<Resource[]> = this.resourceType$.pipe(
-    switchMap((resourceType: ResourceType) => {
-      return this.getGroupsForType(resourceType);
-    }),
-    startWith([] as Resource[]),
-    shareReplay(1),
-  );
-
-  private resourceById$: Observable<Resource | null> = this.resourceId$.pipe(
-    switchMap((id: number) => {
-      const requestId = ++this.resourceRequestId;
-      this.loadingResource.set(true);
-      return this.getResource(id).pipe(
-        finalize(() => {
-          if (requestId === this.resourceRequestId) {
-            this.loadingResource.set(false);
-          }
-        }),
-        catchError(() => of(null)),
-      );
-    }),
-    shareReplay(1),
-  );
-
-  private releasesForResourceGroupByResourceId$: Observable<Release[]> = this.resourceId$.pipe(
-    switchMap((resourceId: number) => {
-      return this.getReleasesForResource(resourceId);
-    }),
-    shareReplay(1),
-  );
-
-  resourceGroupListForType = toSignal(this.resourceGroupListForType$, { initialValue: [] as Resource[] });
-  releasesForResourceGroup = toSignal(this.releasesForResourceGroupByResourceId$, {
-    initialValue: [] as Release[],
-  });
-  resource = toSignal(this.resourceById$, { initialValue: null });
-  isLoadingResource = this.loadingResource.asReadonly();
-
-  setTypeForResourceGroupList(resourcesType: ResourceType) {
-    this.resourceType$.next(resourcesType);
-  }
-
-  setIdForResource(id: number) {
-    this.resourceId$.next(id);
-  }
 
   getAll(): Observable<Resource[]> {
     return this.http
@@ -83,10 +31,11 @@ export class ResourceService extends BaseService {
       );
   }
 
-  getResource(resourceId: number): Observable<Resource> {
+  getResource(resourceId: number, context?: HttpContext): Observable<Resource> {
     return this.http
       .get<Resource>(`${this.getBaseUrl()}/resources/${resourceId}`, {
         headers: this.getHeaders(),
+        context,
       })
       .pipe(
         map((resource) => toResource(resource)),
@@ -227,11 +176,13 @@ export class ResourceService extends BaseService {
       );
   }
 
-  getReleasesForResource(resourceId: number): Observable<Release[]> {
-    return this.http.get<Release[]>(`${this.getBaseUrl()}/resources/resourceGroups/releases/${resourceId}`).pipe(
-      map((releases) => releases.map((r) => ({ ...r, release: r.name }))),
-      catchError(this.handleError),
-    );
+  getReleasesForResource(resourceId: number, context?: HttpContext): Observable<Release[]> {
+    return this.http
+      .get<Release[]>(`${this.getBaseUrl()}/resources/resourceGroups/releases/${resourceId}`, { context })
+      .pipe(
+        map((releases) => releases.map((r) => ({ ...r, release: r.name }))),
+        catchError(this.handleError),
+      );
   }
 
   deleteResourceByResourceId(resourceId: number): Observable<void> {

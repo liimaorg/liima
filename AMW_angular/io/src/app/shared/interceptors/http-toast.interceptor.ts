@@ -1,7 +1,16 @@
 import { inject, Injectable, Provider } from '@angular/core';
-import { HTTP_INTERCEPTORS, HttpErrorResponse, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import {
+  HTTP_INTERCEPTORS,
+  HttpContextToken,
+  HttpErrorResponse,
+  HttpHandler,
+  HttpInterceptor,
+  HttpRequest,
+} from '@angular/common/http';
 import { catchError, EMPTY, throwError } from 'rxjs';
 import { ToastService } from '../elements/toast/toast.service';
+
+export const HANDLE_HTTP_ERRORS_LOCALLY = new HttpContextToken<boolean>(() => false);
 
 export function provideHttpToastInterceptor(): Provider[] {
   return [{ provide: HTTP_INTERCEPTORS, useClass: HttpToastInterceptor, multi: true }];
@@ -17,7 +26,7 @@ export class HttpToastInterceptor implements HttpInterceptor {
       catchError((error: HttpErrorResponse) => {
         // Don't show toast for 422 - these are validation errors with structured data
         // Don't show toast for 409 - these are conflict errors that may need user confirmation (e.g., force delete)
-        if (error.status === 422 || error.status === 409) {
+        if (req.context.get(HANDLE_HTTP_ERRORS_LOCALLY) || error.status === 422 || error.status === 409) {
           // Re-throw these errors so services can handle them
           return throwError(() => error);
         }

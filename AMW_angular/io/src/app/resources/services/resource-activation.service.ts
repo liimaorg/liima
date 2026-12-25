@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
-import { catchError, finalize, shareReplay, switchMap } from 'rxjs/operators';
+import { catchError, finalize, switchMap } from 'rxjs/operators';
 import { BaseService } from '../../base/base.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 
@@ -31,7 +31,6 @@ export class ResourceActivationService extends BaseService {
         finalize(() => this.loading.set(false)),
       );
     }),
-    shareReplay(1),
   );
 
   activations = toSignal(this.activationsForRelation$, { initialValue: [] as ResourceActivation[] });

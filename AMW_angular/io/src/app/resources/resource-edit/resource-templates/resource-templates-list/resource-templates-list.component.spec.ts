@@ -34,7 +34,9 @@ describe('ResourceTemplatesComponent', () => {
           useValue: { restrictions: signal([{}]), hasPermission },
         },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(ResourceTemplatesListComponent, { set: { providers: [] } })
+      .compileComponents();
 
     fixture = TestBed.createComponent(ResourceTemplatesListComponent);
     component = fixture.componentInstance;

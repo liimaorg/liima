@@ -4,7 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Observable, of, startWith, Subject } from 'rxjs';
 import { Property } from '../models/property';
-import { catchError, finalize, shareReplay, switchMap } from 'rxjs/operators';
+import { catchError, finalize, switchMap } from 'rxjs/operators';
 
 export interface PropertyUpdate {
   name: string;
@@ -47,7 +47,6 @@ export class ResourcePropertiesService extends BaseService {
       );
     }),
     startWith([]),
-    shareReplay(1),
   );
 
   private propertiesForTypeResource$: Observable<Property[]> = this.propertiesForType$.pipe(
@@ -64,7 +63,6 @@ export class ResourcePropertiesService extends BaseService {
       );
     }),
     startWith([]),
-    shareReplay(1),
   );
 
   properties = toSignal(this.propertiesForResource$, { initialValue: [] as Property[] });

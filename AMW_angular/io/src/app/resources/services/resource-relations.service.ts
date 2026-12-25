@@ -6,7 +6,7 @@ import { Observable, of, startWith, Subject } from 'rxjs';
 import { GroupedResourceRelations } from '../models/resource-relation';
 import { Property } from '../models/property';
 import { PropertyUpdate } from './resource-properties.service';
-import { catchError, finalize, shareReplay, switchMap } from 'rxjs/operators';
+import { catchError, finalize, switchMap } from 'rxjs/operators';
 import { ResourceTemplate } from '../models/resource-template';
 
 const EMPTY_GROUPED_RELATIONS: GroupedResourceRelations = {
@@ -35,7 +35,6 @@ export class ResourceRelationsService extends BaseService {
       );
     }),
     startWith(EMPTY_GROUPED_RELATIONS),
-    shareReplay(1),
   );
 
   relations = toSignal(this.relationsForResource$, { initialValue: EMPTY_GROUPED_RELATIONS });
@@ -67,7 +66,6 @@ export class ResourceRelationsService extends BaseService {
       );
     }),
     startWith(EMPTY_GROUPED_RELATIONS),
-    shareReplay(1),
   );
 
   typeRelations = toSignal(this.relationsForResourceType$, { initialValue: EMPTY_GROUPED_RELATIONS });
@@ -134,7 +132,6 @@ export class ResourceRelationsService extends BaseService {
       );
     }),
     startWith([]),
-    shareReplay(1),
   );
 
   private relationTemplatesForResource$: Observable<ResourceTemplate[]> = this.resourceRelationTemplates$.pipe(
@@ -144,7 +141,6 @@ export class ResourceRelationsService extends BaseService {
       );
     }),
     startWith([]),
-    shareReplay(1),
   );
 
   private relationTemplatesForResourceType$: Observable<ResourceTemplate[]> = this.resourceTypeRelationTemplates$.pipe(
@@ -154,7 +150,6 @@ export class ResourceRelationsService extends BaseService {
       );
     }),
     startWith([]),
-    shareReplay(1),
   );
 
   relationProperties = toSignal(this.relationPropertiesForResource$, { initialValue: [] as Property[] });
@@ -192,7 +187,6 @@ export class ResourceRelationsService extends BaseService {
       );
     }),
     startWith([]),
-    shareReplay(1),
   );
 
   typeRelationProperties = toSignal(this.typeRelationPropertiesForType$, { initialValue: [] as Property[] });

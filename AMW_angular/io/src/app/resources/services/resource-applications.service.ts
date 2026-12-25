@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
-import { catchError, finalize, shareReplay, switchMap } from 'rxjs/operators';
+import { catchError, finalize, switchMap } from 'rxjs/operators';
 import { BaseService } from '../../base/base.service';
 import { ApplicationRelation } from '../models/application-relation';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -20,7 +20,6 @@ export class ResourceApplicationsService extends BaseService {
       this.loading.set(true);
       return this.getApplicationsForResource(id).pipe(finalize(() => this.loading.set(false)));
     }),
-    shareReplay(1),
   );
 
   applications = toSignal(this.applicationsForResource$, { initialValue: [] as ApplicationRelation[] });

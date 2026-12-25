@@ -5,7 +5,6 @@ import { PageComponent } from '../../layout/page/page.component';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ResourceService } from '../services/resource.service';
 import { Resource } from '../models/resource';
 import { AuthService } from '../../auth/auth.service';
 import { ResourceFunctionsListComponent } from './resource-functions/resource-functions-list/resource-functions-list.component';
@@ -21,11 +20,12 @@ import { RESOURCE_TYPE } from '../../core/amw-constants';
 import { CopyFromResourceDialogComponent } from './copy-from-resource-dialog/copy-from-resource-dialog.component';
 import { ResourceApplicationsComponent } from './resource-applications/resource-applications.component';
 import { ResourceRelationsComponent } from './resource-relations/resource-relations.component';
-import { ResourcePropertiesService } from '../services/resource-properties.service';
+import { ResourceEditorState } from '../services/resource-editor-state.service';
 import { EnvironmentService } from '../../deployment/environment.service';
 
 @Component({
   selector: 'app-resource-edit',
+  providers: [ResourceEditorState],
   standalone: true,
   imports: [
     LoadingIndicatorComponent,
@@ -50,8 +50,7 @@ import { EnvironmentService } from '../../deployment/environment.service';
 })
 export class ResourceEditComponent {
   private authService = inject(AuthService);
-  private resourceService = inject(ResourceService);
-  private resourcePropertiesService = inject(ResourcePropertiesService);
+  private editorState = inject(ResourceEditorState);
   private title = inject(Title);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -64,8 +63,8 @@ export class ResourceEditComponent {
     this.route.queryParamMap.pipe(map((params) => (params.get('rel') ? Number(params.get('rel')) : null))),
     { initialValue: null },
   );
-  resource: Signal<Resource | null> = this.resourceService.resource;
-  releases: Signal<Release[]> = this.resourceService.releasesForResourceGroup;
+  resource: Signal<Resource | null> = this.editorState.resource;
+  releases: Signal<Release[]> = this.editorState.releases;
 
   private testGenerationScope = computed(() => {
     const resource = this.resource();
@@ -84,20 +83,21 @@ export class ResourceEditComponent {
     () => this.environmentService.contexts().find((context) => context.id === this.contextId())?.name,
   );
 
-  isLoading = computed(
-    () => this.resourceService.isLoadingResource() || this.resourcePropertiesService.isLoadingResourceProperties(),
-  );
+  isLoading = this.editorState.isLoading;
 
   constructor() {
     effect(() => {
       const resourceId = this.id();
-      if (resourceId) {
-        this.resourceService.setIdForResource(resourceId);
-      }
+      this.editorState.load(resourceId);
     });
     effect(() => {
       const resource = this.resource();
       this.title.setTitle(resource?.name ? `Edit ${resource.name} - Liima` : 'Edit Resource - Liima');
+    });
+    effect(() => {
+      if (this.editorState.notFound()) {
+        void this.router.navigate(['/resources']);
+      }
     });
   }
 
@@ -221,7 +221,7 @@ export class ResourceEditComponent {
     modalRef.result.then(
       (result) => {
         if (result === 'copied') {
-          this.resourceService.setIdForResource(this.id());
+          this.editorState.load(this.id());
         }
       },
       () => {},

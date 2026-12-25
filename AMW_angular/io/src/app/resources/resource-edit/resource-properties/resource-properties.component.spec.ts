@@ -4,7 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Subject } from 'rxjs';
 import { ResourcePropertiesComponent } from './resource-properties.component';
-import { ResourceService } from '../../services/resource.service';
+import { ResourceEditorState } from '../../services/resource-editor-state.service';
 import { ResourcePropertiesService } from '../../services/resource-properties.service';
 import { Resource } from '../../models/resource';
 import { ToastService } from '../../../shared/elements/toast/toast.service';
@@ -40,7 +40,7 @@ describe('ResourcePropertiesComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: ResourceService, useValue: { resource, setIdForResource: reloadResource } },
+        { provide: ResourceEditorState, useValue: { resource, load: reloadResource } },
         {
           provide: ResourcePropertiesService,
           useValue: {
@@ -52,7 +52,9 @@ describe('ResourcePropertiesComponent', () => {
         },
         { provide: ToastService, useValue: toastService },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(ResourcePropertiesComponent, { remove: { providers: [ResourcePropertiesService] } })
+      .compileComponents();
 
     fixture = TestBed.createComponent(ResourcePropertiesComponent);
     component = fixture.componentInstance;

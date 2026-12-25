@@ -16,6 +16,7 @@ import { IconComponent } from '../../../shared/icon/icon.component';
 
 @Component({
   selector: 'app-resource-applications',
+  providers: [ResourceApplicationsService],
   standalone: true,
   imports: [
     RouterLink,

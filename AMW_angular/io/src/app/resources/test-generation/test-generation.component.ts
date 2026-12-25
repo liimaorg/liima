@@ -1,8 +1,9 @@
 import { Component, computed, effect, inject, linkedSignal, signal, Signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, concatMap, finalize, map, startWith, switchMap } from 'rxjs/operators';
+import { catchError, concatMap, distinctUntilChanged, finalize, map, startWith, switchMap } from 'rxjs/operators';
+import { HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { of } from 'rxjs';
 import { LoadingIndicatorComponent } from '../../shared/elements/loading-indicator.component';
 import { PageComponent } from '../../layout/page/page.component';
@@ -28,6 +29,8 @@ import {
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { ContextsListComponent } from '../contexts-list/contexts-list.component';
 import { FormsModule } from '@angular/forms';
+import { ToastService } from '../../shared/elements/toast/toast.service';
+import { HANDLE_HTTP_ERRORS_LOCALLY } from '../../shared/interceptors/http-toast.interceptor';
 
 @Component({
   selector: 'app-test-generation',
@@ -55,11 +58,35 @@ export class TestGenerationComponent {
   private releasesService = inject(ReleasesService);
   private title = inject(Title);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private toastService = inject(ToastService);
 
   resourceId = toSignal(this.route.queryParamMap.pipe(map((params) => Number(params.get('id')))), { initialValue: 0 });
   contextId = toSignal(this.route.queryParamMap.pipe(map((params) => Number(params.get('ctx')))), { initialValue: 1 });
 
-  resource: Signal<Resource | null> = this.resourceService.resource;
+  resource: Signal<Resource | null> = toSignal(
+    this.route.queryParamMap.pipe(
+      map((params) => Number(params.get('id'))),
+      distinctUntilChanged(),
+      switchMap((id) =>
+        id
+          ? this.resourceService.getResource(id, new HttpContext().set(HANDLE_HTTP_ERRORS_LOCALLY, true)).pipe(
+              startWith(null),
+              catchError((error: unknown) => {
+                if (error instanceof HttpErrorResponse && error.status === 404) {
+                  this.toastService.error('This resource no longer exists.');
+                  void this.router.navigate(['/resources']);
+                } else {
+                  this.toastService.error('Failed to load resource.');
+                }
+                return of(null);
+              }),
+            )
+          : of(null),
+      ),
+    ),
+    { initialValue: null },
+  );
   releaseErrorMessage = signal<string | null>(null);
   private appServerId = computed(() => this.resource()?.applicationServerId ?? this.resource()?.id);
   private appServerReleases = toSignal(
@@ -122,13 +149,6 @@ export class TestGenerationComponent {
   }));
 
   constructor() {
-    effect(() => {
-      const resourceId = this.resourceId();
-      if (resourceId) {
-        this.resourceService.setIdForResource(resourceId);
-      }
-    });
-
     effect(() => {
       const resource = this.resource();
       this.title.setTitle(resource?.name ? `Test Generation for ${resource.name} - Liima` : 'Test Generation - Liima');

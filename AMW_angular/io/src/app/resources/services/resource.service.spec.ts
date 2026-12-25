@@ -47,6 +47,23 @@ describe('ResourceService', () => {
     httpTestingController.verify();
   });
 
+  it.each([false, true])('should propagate the result of deleting a resource (fails: %s)', (fails) => {
+    const onDeleted = vi.fn();
+    const onError = vi.fn();
+    resourceService.deleteResourceByResourceId(resource.id).subscribe({ next: onDeleted, error: onError });
+    const deletion = httpTestingController.expectOne(`/AMW_rest/resources/resources/${resource.id}`);
+    expect(deletion.request.method).toBe('DELETE');
+    if (fails) {
+      deletion.flush('Forbidden', { status: 403, statusText: 'Forbidden' });
+      expect(onError).toHaveBeenCalledWith(expect.objectContaining({ status: 403 }));
+      expect(onDeleted).not.toHaveBeenCalled();
+    } else {
+      deletion.flush(null);
+      expect(onDeleted).toHaveBeenCalledOnce();
+      expect(onError).not.toHaveBeenCalled();
+    }
+  });
+
   it('should load newly assigned permissions after creating a resource', () => {
     const authService = TestBed.inject(AuthService);
     const onCreated = vi.fn();

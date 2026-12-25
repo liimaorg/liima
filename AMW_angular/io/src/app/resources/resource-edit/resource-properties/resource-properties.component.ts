@@ -1,9 +1,9 @@
 import { Component, computed, inject, Signal } from '@angular/core';
 import { Resource } from '../../models/resource';
 import { Property } from '../../models/property';
-import { ResourceService } from '../../services/resource.service';
+import { ResourceEditorState } from '../../services/resource-editor-state.service';
 import { LoadingIndicatorComponent } from '../../../shared/elements/loading-indicator.component';
-import { PropertyUpdate } from '../../services/resource-properties.service';
+import { PropertyUpdate, ResourcePropertiesService } from '../../services/resource-properties.service';
 import { TileComponent } from '../../../shared/tile/tile.component';
 import { PropertiesPanelComponent } from '../../properties-panel/properties-panel.component';
 import { PropertiesListComponent } from '../../properties-list/properties-list.component';
@@ -22,13 +22,13 @@ import { getResourcePropertyPermissions } from '../resource-property-permissions
     PropertiesListComponent,
     PropertyDeleteModalComponent,
   ],
-  providers: [PropertyDeleteModalService],
+  providers: [PropertyDeleteModalService, ResourcePropertiesService],
   templateUrl: './resource-properties.component.html',
   styleUrl: './resource-properties.component.scss',
 })
 export class ResourcePropertiesComponent extends BasePropertiesDirective {
-  private resourceService = inject(ResourceService);
-  resource: Signal<Resource | null> = this.resourceService.resource;
+  private editorState = inject(ResourceEditorState);
+  resource: Signal<Resource | null> = this.editorState.resource;
 
   properties = computed<Property[]>(() => {
     const props = this.propertiesService.properties;
@@ -78,7 +78,7 @@ export class ResourcePropertiesComponent extends BasePropertiesDirective {
   afterPropertiesSaved(): void {
     const changes = this.editor.changedProperties();
     if (changes.has('resourceName')) {
-      this.resourceService.setIdForResource(this.getEntityId());
+      this.editorState.load(this.getEntityId());
     }
   }
 

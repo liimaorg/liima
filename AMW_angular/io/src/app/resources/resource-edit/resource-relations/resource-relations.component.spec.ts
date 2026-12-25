@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { ResourceRelationsComponent } from './resource-relations.component';
 import { ResourceService } from '../../services/resource.service';
+import { ResourceEditorState } from '../../services/resource-editor-state.service';
 import { ResourceRelationsService } from '../../services/resource-relations.service';
 import { ResourceActivationService } from '../../services/resource-activation.service';
 import { ResourceTypesService } from '../../services/resource-types.service';
@@ -50,11 +51,11 @@ describe('ResourceRelationsComponent', () => {
         {
           provide: ResourceService,
           useValue: {
-            resource: resourceSignal,
-            releasesForResourceGroup: releasesSignal,
             getGroupsForType: vi.fn(() => of([])),
+            getGroupsForTypeName: vi.fn(() => of([])),
           },
         },
+        { provide: ResourceEditorState, useValue: { resource: resourceSignal, releases: releasesSignal } },
         {
           provide: ResourceRelationsService,
           useValue: {
@@ -80,9 +81,7 @@ describe('ResourceRelationsComponent', () => {
               ]),
             ),
             getRootResourceTypes: vi.fn(() => of([])),
-            getResourceTypeByName: vi.fn(() =>
-              of({ id: 12, name: 'NODE', hasChildren: false, children: [] }),
-            ),
+            getResourceTypeByName: vi.fn(() => of({ id: 12, name: 'NODE', hasChildren: false, children: [] })),
           },
         },
         { provide: ConfirmDialogService, useValue: { confirm: vi.fn(() => Promise.resolve(false)) } },
@@ -92,7 +91,9 @@ describe('ResourceRelationsComponent', () => {
         { provide: ToastService, useValue: { error: vi.fn(), success: vi.fn() } },
         { provide: NgbModal, useValue: { open: vi.fn(), dismissAll: vi.fn() } },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(ResourceRelationsComponent, { set: { providers: [] } })
+      .compileComponents();
 
     fixture = TestBed.createComponent(ResourceRelationsComponent);
     component = fixture.componentInstance;
@@ -103,6 +104,62 @@ describe('ResourceRelationsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('offers Set Runtime for a new appserver without relations and opens the runtime dialog', () => {
+    resourceSignal.set({ ...currentResource('current'), type: 'APPLICATIONSERVER' });
+    component['permissions'] = signal({ canUpdateProperty: true, canDecryptProperties: false });
+    fixture.detectChanges();
+
+    expect(component.canSetRuntime()).toBe(true);
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('.set-runtime-container button');
+    expect(button).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.no-content')).toBeNull();
+    button.click();
+
+    expect(TestBed.inject(ResourceService).getGroupsForTypeName).toHaveBeenCalledExactlyOnceWith('RUNTIME');
+    expect(TestBed.inject(NgbModal).open).toHaveBeenCalledWith(component.setRuntimeModal, { size: 'md' });
+
+    component.selectedRuntimeId.set(9);
+    component.setRuntime();
+    expect(addResourceRelation).toHaveBeenCalledWith(1, 9, false);
+    expect(TestBed.inject(ResourceRelationsService).setIdForResourceRelations).toHaveBeenCalledWith(1);
+
+    groupedRelationsSignal.set({
+      runtime: [
+        {
+          id: 20,
+          slaveId: 9,
+          relatedResourceName: 'Java',
+          type: 'RUNTIME',
+          relatedResourceRelease: 'current',
+          relationName: '',
+          relationType: 'consumed',
+        },
+      ],
+      consumed: [],
+      provided: [],
+      unresolved: [],
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.set-runtime-container')).toBeNull();
+  });
+
+  it.each([
+    { type: 'APPLICATIONSERVER', contextId: 2, canUpdate: true },
+    { type: 'APPLICATIONSERVER', contextId: 1, canUpdate: false },
+    { type: 'APPLICATION', contextId: 1, canUpdate: true },
+  ])(
+    'keeps the empty state without Set Runtime for $type, context $contextId, update $canUpdate',
+    ({ type, contextId, canUpdate }) => {
+      resourceSignal.set({ ...currentResource('current'), type });
+      fixture.componentRef.setInput('contextId', contextId);
+      component['permissions'] = signal({ canUpdateProperty: canUpdate, canDecryptProperties: false });
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.set-runtime-container')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.no-content')).not.toBeNull();
+    },
+  );
 
   it('should enable relation property values only with update permission', async () => {
     resourceSignal.set(currentResource('current'));

@@ -26,8 +26,8 @@ import { Resource } from './models/resource';
 import { ReleasesService } from '../settings/releases/releases.service';
 import { Release } from '../settings/releases/release';
 import { ToastService } from '../shared/elements/toast/toast.service';
-import { Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { of, Subject } from 'rxjs';
+import { catchError, finalize, map, startWith, switchMap, takeUntil } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 
@@ -51,10 +51,25 @@ export class ResourcesPageComponent implements OnDestroy {
 
   predefinedResourceTypes: Signal<ResourceType[]> = this.resourceTypesService.predefinedResourceTypes;
   rootResourceTypes: Signal<ResourceType[]> = this.resourceTypesService.rootResourceTypes;
-  resourceGroupListForType: Signal<Resource[]> = this.resourceService.resourceGroupListForType;
+  private resourceType$ = new Subject<ResourceType>();
+  resourceGroupListForType: Signal<Resource[]> = toSignal(
+    this.resourceType$.pipe(
+      switchMap((type) => {
+        this.isLoading.set(true);
+        return this.resourceService.getGroupsForType(type).pipe(
+          startWith([]),
+          catchError(() => {
+            this.toastService.error('Failed to load resources.');
+            return of([]);
+          }),
+          finalize(() => this.isLoading.set(false)),
+        );
+      }),
+    ),
+    { initialValue: [] },
+  );
   releases: Signal<Release[]> = this.releaseService.allReleases;
   isLoading = signal(true);
-  private pendingResourceListLoad = false;
   expandedResourceTypeId: number | null = null;
   expandedItems: ResourceType[] = [];
   selectedResourceType: WritableSignal<ResourceType | null> = signal(null);
@@ -143,15 +158,6 @@ export class ResourcesPageComponent implements OnDestroy {
         this.isLoading.set(false);
       }
     });
-
-    // Hide loader once a user-initiated resource group list has emitted (even if empty)
-    effect(() => {
-      this.resourceGroupListForType();
-      if (this.pendingResourceListLoad) {
-        this.pendingResourceListLoad = false;
-        this.isLoading.set(false);
-      }
-    });
   }
 
   permissions = computed(() => {
@@ -177,9 +183,7 @@ export class ResourcesPageComponent implements OnDestroy {
   }
 
   private loadResourceGroups(resourceType: ResourceType): void {
-    this.isLoading.set(true);
-    this.pendingResourceListLoad = true;
-    this.resourceService.setTypeForResourceGroupList(resourceType);
+    this.resourceType$.next(resourceType);
   }
 
   private updateUrlForResourceType(resourceType: ResourceType): void {
@@ -207,7 +211,7 @@ export class ResourcesPageComponent implements OnDestroy {
         error: (e) => console.error('Failed to create resource:', e),
         complete: () => {
           const rt = this.selectedResourceType();
-          if (rt) this.resourceService.setTypeForResourceGroupList(rt);
+          if (rt) this.loadResourceGroups(rt);
         },
       });
   }

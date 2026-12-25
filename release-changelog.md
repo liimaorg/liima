@@ -1,4 +1,6 @@
 # Unreleased
+  * Angular: show Set Runtime for newly created application servers even when they have no related resources.
+  * Angular: separate resource HTTP access from page-scoped editor and list state, cancel obsolete loads on navigation, and handle deleted resources without retaining stale editor data.
   * Audit resource relation property deletions under the owning resource, including provided relations.
   * Angular: refresh the displayed name and title after renaming a resource or resource type without requiring a browser reload.
   * Remove the unused Out Of Service field and its backend association and database columns [#1022](https://github.com/liimaorg/liima/issues/1022).

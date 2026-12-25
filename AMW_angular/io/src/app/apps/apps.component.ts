@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit, signal, Signal } from '@angular/core';
-import { BehaviorSubject, Subject, take } from 'rxjs';
+import { BehaviorSubject, of, Subject, take } from 'rxjs';
 import { LoadingIndicatorComponent } from '../shared/elements/loading-indicator.component';
 import { IconComponent } from '../shared/icon/icon.component';
 import { PageComponent } from '../layout/page/page.component';
@@ -8,7 +8,7 @@ import { AuthService } from '../auth/auth.service';
 import { ReleasesService } from '../settings/releases/releases.service';
 import { AppsService } from './apps.service';
 import { Release } from '../settings/releases/release';
-import { takeUntil } from 'rxjs/operators';
+import { catchError, startWith, switchMap, takeUntil } from 'rxjs/operators';
 import { ToastService } from '../shared/elements/toast/toast.service';
 import { AppServer } from './app-server';
 import { AppsServersListComponent } from './apps-servers-list/apps-servers-list.component';
@@ -48,7 +48,22 @@ export class AppsComponent implements OnInit, OnDestroy {
 
   releases: Signal<Release[]> = toSignal(this.releaseService.getReleases(0, 50), { initialValue: [] as Release[] });
   appServerResourceType$ = this.resourceTypesService.getResourceTypeByName('APPLICATIONSERVER');
-  appServerGroups = this.resourceService.resourceGroupListForType;
+  private reloadAppServerGroups$ = new Subject<void>();
+  appServerGroups = toSignal(
+    this.reloadAppServerGroups$.pipe(
+      startWith(undefined),
+      switchMap(() =>
+        this.appServerResourceType$.pipe(
+          switchMap((type) => this.resourceService.getGroupsForType(type)),
+          catchError(() => {
+            this.toastService.error('Failed to load application server groups.');
+            return of([]);
+          }),
+        ),
+      ),
+    ),
+    { initialValue: [] },
+  );
   private error$ = new BehaviorSubject<string>('');
   private destroy$ = new Subject<void>();
 
@@ -70,10 +85,6 @@ export class AppsComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    this.appServerResourceType$.pipe(takeUntil(this.destroy$)).subscribe((asResourceType) => {
-      this.resourceService.setTypeForResourceGroupList(asResourceType);
-    });
-
     this.error$.pipe(takeUntil(this.destroy$)).subscribe((msg) => {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       msg !== '' ? this.toastService.error(msg) : null;
@@ -129,9 +140,7 @@ export class AppsComponent implements OnInit, OnDestroy {
         },
         complete: () => {
           this.appsService.refreshData();
-          this.appServerResourceType$.pipe(takeUntil(this.destroy$)).subscribe((asResourceType) => {
-            this.resourceService.setTypeForResourceGroupList(asResourceType);
-          });
+          this.reloadAppServerGroups$.next();
         },
       });
     this.showLoader.set(false);

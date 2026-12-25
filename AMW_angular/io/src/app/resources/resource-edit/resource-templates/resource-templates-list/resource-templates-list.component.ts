@@ -19,6 +19,7 @@ const RESOURCETYPE_PERM = 'RESOURCETYPE_TEMPLATE';
 
 @Component({
   selector: 'app-resource-templates-list',
+  providers: [ResourceTemplatesService],
   standalone: true,
   imports: [LoadingIndicatorComponent, TileComponent, TileListComponent],
   templateUrl: './resource-templates-list.component.html',
