@@ -1,11 +1,4 @@
 # Unreleased
-  * Angular: enable property Save buttons while typing, without requiring the field to lose focus.
-  * Angular: show Set Runtime for newly created application servers even when they have no related resources.
-  * Angular: separate resource HTTP access from page-scoped editor and list state, cancel obsolete loads on navigation, and handle deleted resources without retaining stale editor data.
-  * Audit resource relation property deletions under the owning resource, including provided relations.
-  * Angular: refresh the displayed name and title after renaming a resource or resource type without requiring a browser reload.
-  * Remove the unused Out Of Service field and its backend association and database columns [#1022](https://github.com/liimaorg/liima/issues/1022).
-  * Angular: allow clearing a resource relation name when no unnamed relation already exists for the same master and slave resource.
   * **Breaking change:** Remove `POST /resources/relations/merge-duplicates`, its migration service, and dedicated tests.
   * **Cleanup required before upgrading:** Back up the database, pause all writers, and run the duplicate-relation cleanup on an earlier release that still provides the endpoint. Verify `groupCount=0` in a final dry run, then upgrade and apply the uniqueness constraints before resuming writers. See the [cleanup instructions](AMW_db_scripts/rel_cleanup/README.md).
   
@@ -30,11 +23,20 @@
   * Fix the Save button in the property descriptor dialog for descriptors without a matching property type, preserve custom validation when selecting the Custom property type, and persist the descriptor property type through the REST API [#1090](https://github.com/liimaorg/liima/pull/1090).
   * Disable resource property fields when the user lacks update permission [#1091](https://github.com/liimaorg/liima/pull/1091).
   * Show template view/edit links in the global context for users with scoped read permission, while keeping updates restricted to update permission [#1091](https://github.com/liimaorg/liima/pull/1091).
+  * Enable property Save buttons while typing, without requiring the field to lose focus [#1096](https://github.com/liimaorg/liima/pull/1096).
+  * Show Set Runtime for newly created application servers even when they have no related resources [#1007](https://github.com/liimaorg/liima/pull/1007).
+  * Separate resource HTTP access from page-scoped editor and list state, cancel obsolete loads on navigation, and clear stale editor data when resources are deleted [#1096](https://github.com/liimaorg/liima/pull/1096).
+  * Refresh the displayed name and title after renaming a resource or resource type without requiring a browser reload [#1093](https://github.com/liimaorg/liima/pull/1093).
+* Audit:
+  * Record resource relation property deletions under the owning resource, including provided relations [#1094](https://github.com/liimaorg/liima/pull/1094).
 * Templates:
   * Prevent updating another relation's template through a relation-template endpoint; relation-template creation now ignores submitted template IDs.
   * Require scoped template read permission for template revision lists and contents, including resource and resource type relation templates.
 * Resource relations:
   * Add database constraints against duplicate resource relations.
+  * Allow clearing a relation name when no unnamed relation exists for the same master and slave resource [#1092](https://github.com/liimaorg/liima/pull/1092).
+* Resources:
+  * Remove the unused Out Of Service field, its backend association, and database columns [#1022](https://github.com/liimaorg/liima/issues/1022), [#1095](https://github.com/liimaorg/liima/pull/1095).
 * Dependencies: update npm production dependencies [#1089](https://github.com/liimaorg/liima/pull/1089).
 
 # v1.18.16
