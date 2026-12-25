@@ -42,6 +42,7 @@ import ch.puzzle.itc.mobiliar.common.exception.ValidationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -152,18 +153,47 @@ public class UpdateRelationPropertiesServiceTest {
                 () -> service.updateResourceRelationIdentifier(99, "newIdentifier"));
     }
 
-    @Test
-    public void shouldThrowValidationExceptionWhenNewIdentifierIsNull() {
-        // when / then
-        assertThrows(ValidationException.class,
-                () -> service.updateResourceRelationIdentifier(1, null));
+    @ParameterizedTest
+    @NullAndEmptySource
+    public void shouldClearRelationIdentifierWhenUnnamedRelationIsAvailable(String identifier) throws Exception {
+        ResourceTypeEntity masterType = createResourceType("APPLICATION");
+        ResourceTypeEntity slaveType = createResourceType("DATABASE");
+        ResourceEntity master = createResourceWithRelease("master", masterType, 1, 100, "Release 1.0");
+        ResourceEntity slave = createResourceWithRelease("slave", slaveType, 2, 101, "Release 1.0");
+        ResourceRelationTypeEntity relType = createRelationType(50, "typeId", masterType, slaveType);
+        ConsumedResourceRelationEntity relation = createConsumedRelation(10, "original", master, slave, relType);
+        ConsumedResourceRelationEntity other = createConsumedRelation(11, "secondary", master, slave, relType);
+        when(resourceRelationService.getResourceRelation(10)).thenReturn(relation);
+        when(resourceRelationService.isRelationNameUsed(master, slave, false, null, 10)).thenCallRealMethod();
+        when(resourceRelationMapper.toResourceEditRelation(relation)).thenCallRealMethod();
+
+        service.updateResourceRelationIdentifier(10, identifier);
+        service.updateResourceRelationIdentifier(10, identifier);
+
+        assertNull(relation.getIdentifier());
+        assertEquals("secondary", other.getIdentifier());
+        verify(resourceRelationService, times(2)).isRelationNameUsed(master, slave, false, null, 10);
     }
 
-    @Test
-    public void shouldThrowValidationExceptionWhenNewIdentifierIsEmpty() {
-        // when / then
-        assertThrows(ValidationException.class,
-                () -> service.updateResourceRelationIdentifier(1, ""));
+    @ParameterizedTest
+    @NullAndEmptySource
+    public void shouldRejectClearingRelationIdentifierWhenUnnamedRelationExists(String identifier) {
+        ResourceTypeEntity masterType = createResourceType("APPLICATION");
+        ResourceTypeEntity slaveType = createResourceType("DATABASE");
+        ResourceEntity master = createResource("master", masterType, 1);
+        ResourceEntity slave = createResource("slave", slaveType, 2);
+        ResourceRelationTypeEntity relType = createRelationType(50, "typeId", masterType, slaveType);
+        ConsumedResourceRelationEntity relation = createConsumedRelation(10, "original", master, slave, relType);
+        createConsumedRelation(11, null, master, slave, relType);
+        when(resourceRelationService.getResourceRelation(10)).thenReturn(relation);
+        when(resourceRelationService.isRelationNameUsed(master, slave, false, null, 10)).thenCallRealMethod();
+
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> service.updateResourceRelationIdentifier(10, identifier));
+
+        assertEquals("A relation with this name already exists for the master and slave resource", exception.getMessage());
+        assertEquals("original", relation.getIdentifier());
+        verifyNoInteractions(resourceRelationMapper, entityManager);
     }
 
     @ParameterizedTest

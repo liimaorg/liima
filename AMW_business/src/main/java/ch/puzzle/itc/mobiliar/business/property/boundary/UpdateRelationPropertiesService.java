@@ -146,7 +146,7 @@ public class UpdateRelationPropertiesService implements UpdateRelationProperties
     @HasPermission(permission = Permission.RESOURCE, action = Action.UPDATE)
     public void updateResourceRelationIdentifier(Integer relationId, String newIdentifier)
             throws ResourceNotFoundException, ValidationException {
-        ValidationHelper.validateNotNullOrEmptyChecked(newIdentifier);
+        newIdentifier = StringUtils.defaultIfEmpty(newIdentifier, null);
         AbstractResourceRelationEntity relationEntity = resourceRelationService.getResourceRelation(relationId);
         if (relationEntity == null) {
             throw new ResourceNotFoundException("Relation with id " + relationId + " not found");
