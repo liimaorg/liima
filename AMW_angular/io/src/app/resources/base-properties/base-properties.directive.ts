@@ -109,9 +109,8 @@ export abstract class BasePropertiesDirective {
       .subscribe({
         next: () => {
           this.toastService.success('Properties saved successfully');
-          this.reloadAfterDiscardingEdits(this.getEntityId(), this.contextId());
           this.afterPropertiesSaved();
-          this.editor.resetChanges();
+          this.reloadAfterDiscardingEdits(this.getEntityId(), this.contextId());
         },
         error: (error) => {
           this.toastService.error('Failed to save properties: ' + (error.message || 'Unknown error'));
